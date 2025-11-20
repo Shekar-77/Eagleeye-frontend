@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Mic, StopCircle } from 'lucide-react';
+import { Send, Mic, StopCircle, Bot } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
 import { addMessage } from '@/lib/features/chat/chatSlice';
 import { useSendMessageMutation } from '@/lib/features/api/apiSlice';
@@ -14,6 +14,7 @@ const ChatWindow: React.FC = () => {
     const [inputValue, setInputValue] = useState('');
     const [isListening, setIsListening] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const recognitionRef = useRef<any>(null);
 
     const [sendMessage, { isLoading: isApiLoading }] = useSendMessageMutation();
 
@@ -96,29 +97,46 @@ const ChatWindow: React.FC = () => {
     const toggleSpeech = () => {
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
             const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-            const recognition = new SpeechRecognition();
-            recognition.continuous = false;
-            recognition.interimResults = false;
 
             if (isListening) {
+                if (recognitionRef.current) {
+                    recognitionRef.current.stop();
+                    recognitionRef.current = null;
+                }
                 setIsListening(false);
             } else {
-                recognition.start();
-                setIsListening(true);
+                const recognition = new SpeechRecognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'en-US';
+
+                recognitionRef.current = recognition;
+
+                // Capture current input value to append to
+                const startValue = inputValue;
 
                 recognition.onresult = (event: any) => {
-                    const transcript = event.results[0][0].transcript;
-                    setInputValue(prev => prev + (prev ? ' ' : '') + transcript);
-                    setIsListening(false);
+                    let transcript = '';
+                    for (let i = 0; i < event.results.length; ++i) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    // Update input with initial value + new transcript
+                    setInputValue(startValue + (startValue ? ' ' : '') + transcript);
                 };
 
-                recognition.onerror = () => {
+                recognition.onerror = (event: any) => {
+                    console.error("Speech recognition error", event.error);
                     setIsListening(false);
+                    recognitionRef.current = null;
                 };
 
                 recognition.onend = () => {
                     setIsListening(false);
+                    recognitionRef.current = null;
                 };
+
+                recognition.start();
+                setIsListening(true);
             }
         } else {
             alert("Speech recognition not supported in this browser.");
@@ -127,7 +145,7 @@ const ChatWindow: React.FC = () => {
 
     if (!currentSessionId) {
         return (
-            <div className="h-full flex items-center justify-center text-gray-500">
+            <div className="h-full flex items-center justify-center text-text-muted">
                 Select or start a new chat.
             </div>
         );
@@ -141,11 +159,33 @@ const ChatWindow: React.FC = () => {
     });
 
     return (
-        <div className="flex flex-col h-full relative">
+        <div className="flex flex-col h-full relative bg-bg-primary">
             <div className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar pb-24">
-                {displayMessages.length === 0 && !uploadedImage && (
-                    <div className="text-center text-gray-500 mt-20">
-                        <p>Upload an image to start analyzing.</p>
+                {displayMessages.length === 0 && (
+                    <div className="h-full flex flex-col items-center justify-center text-center p-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                        <div className="w-20 h-20 bg-vibrant-teal/10 rounded-full flex items-center justify-center mb-6">
+                            <div className="w-12 h-12 bg-vibrant-teal/20 rounded-full flex items-center justify-center animate-pulse">
+                                <Bot className="w-6 h-6 text-vibrant-teal" />
+                            </div>
+                        </div>
+                        <h2 className="text-2xl font-bold text-text-primary mb-2">
+                            {uploadedImage ? "Ready to Analyze" : "Welcome to GeoNLI"}
+                        </h2>
+                        <p className="text-text-secondary max-w-md mb-8">
+                            {uploadedImage
+                                ? "Ask me anything about the satellite image you just uploaded."
+                                : "Upload a satellite image to start analyzing geospatial data with AI."}
+                        </p>
+                        {!uploadedImage && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-lg w-full">
+                                <div className="p-3 bg-bg-secondary border border-border-base rounded-xl text-sm text-text-muted text-left">
+                                    "Identify water bodies in this image"
+                                </div>
+                                <div className="p-3 bg-bg-secondary border border-border-base rounded-xl text-sm text-text-muted text-left">
+                                    "Calculate the green cover percentage"
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
 
@@ -155,7 +195,7 @@ const ChatWindow: React.FC = () => {
                 <div ref={messagesEndRef} />
             </div>
 
-            <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-deep-space-blue via-deep-space-blue to-transparent">
+            <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-bg-primary via-bg-primary to-transparent">
                 {isListening && (
                     <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
                         <div className="relative">
@@ -168,8 +208,8 @@ const ChatWindow: React.FC = () => {
                 <form
                     onSubmit={handleSendMessage}
                     className={cn(
-                        "relative flex items-center gap-2 bg-white/5 border rounded-2xl p-2 backdrop-blur-md transition-all shadow-lg z-20",
-                        isListening ? "border-vibrant-teal/50 bg-deep-space-blue/80" : "border-white/10 focus-within:bg-white/10 focus-within:border-white/20"
+                        "relative flex items-center gap-2 bg-bg-tertiary border rounded-2xl p-2 backdrop-blur-md transition-all shadow-lg z-20",
+                        isListening ? "border-vibrant-teal/50 bg-bg-secondary" : "border-border-base focus-within:bg-bg-secondary focus-within:border-border-base"
                     )}
                 >
                     <button
@@ -177,7 +217,7 @@ const ChatWindow: React.FC = () => {
                         onClick={toggleSpeech}
                         className={cn(
                             "p-3 rounded-xl transition-all relative overflow-hidden",
-                            isListening ? "text-white bg-red-500/80 hover:bg-red-600" : "hover:bg-white/10 text-gray-400 hover:text-white"
+                            isListening ? "text-white bg-red-500/80 hover:bg-red-600" : "hover:bg-bg-tertiary text-text-muted hover:text-text-primary"
                         )}
                     >
                         {isListening ? (
@@ -200,7 +240,7 @@ const ChatWindow: React.FC = () => {
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
                             placeholder={uploadedImage ? "Ask about the image..." : "Upload an image first..."}
-                            className="flex-1 bg-transparent border-none outline-none text-white placeholder-gray-500 px-2"
+                            className="flex-1 bg-transparent border-none outline-none text-text-primary placeholder-text-muted px-2"
                             disabled={!uploadedImage && displayMessages.length === 0}
                         />
                     )}

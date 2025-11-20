@@ -31,7 +31,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
         )}>
             <div className={cn(
                 "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                isAi ? "bg-vibrant-teal/20 text-vibrant-teal" : "bg-white/10 text-white"
+                isAi ? "bg-vibrant-teal/20 text-vibrant-teal" : "bg-bg-tertiary text-text-primary"
             )}>
                 {isAi ? <Bot className="w-5 h-5" /> : <User className="w-5 h-5" />}
             </div>
@@ -39,13 +39,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
             <div className={cn(
                 "p-4 rounded-2xl text-sm leading-relaxed shadow-sm",
                 isAi
-                    ? "bg-white/5 border border-white/5 text-gray-100 rounded-tl-none"
+                    ? "bg-bg-secondary border border-border-base text-text-primary rounded-tl-none"
                     : "bg-vibrant-teal text-deep-space-blue font-medium rounded-tr-none"
             )}>
                 {message.content}
                 <div className={cn(
                     "text-[10px] mt-2 opacity-50",
-                    isAi ? "text-gray-400" : "text-deep-space-blue/70"
+                    isAi ? "text-text-muted" : "text-deep-space-blue/70"
                 )}>
                     {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </div>

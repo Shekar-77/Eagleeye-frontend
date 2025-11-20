@@ -61,7 +61,7 @@ const ImageUploader: React.FC = () => {
                 "relative w-full h-full min-h-[300px] rounded-2xl border-2 border-dashed transition-all duration-300 flex flex-col items-center justify-center p-8 text-center group",
                 isDragging
                     ? "border-vibrant-teal bg-vibrant-teal/5 scale-[0.99]"
-                    : "border-white/20 hover:border-white/40 hover:bg-white/5"
+                    : "border-border-base hover:border-border-base/80 hover:bg-bg-tertiary"
             )}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
@@ -74,21 +74,21 @@ const ImageUploader: React.FC = () => {
                 onChange={handleFileSelect}
             />
 
-            <div className="bg-deep-space-blue/50 p-4 rounded-full mb-4 group-hover:scale-110 transition-transform duration-300 border border-white/10">
+            <div className="bg-bg-secondary p-4 rounded-full mb-4 group-hover:scale-110 transition-transform duration-300 border border-border-base">
                 <Upload className={cn(
                     "w-8 h-8 transition-colors",
-                    isDragging ? "text-vibrant-teal" : "text-gray-400 group-hover:text-white"
+                    isDragging ? "text-vibrant-teal" : "text-text-secondary group-hover:text-text-primary"
                 )} />
             </div>
 
-            <h3 className="text-lg font-semibold text-white mb-2">
+            <h3 className="text-lg font-semibold text-text-primary mb-2">
                 Upload Geospatial Image
             </h3>
-            <p className="text-sm text-gray-400 max-w-xs mx-auto">
+            <p className="text-sm text-text-secondary max-w-xs mx-auto">
                 Drag & drop your satellite imagery here, or click to browse files.
             </p>
 
-            <div className="mt-6 flex items-center gap-2 text-xs text-gray-500">
+            <div className="mt-6 flex items-center gap-2 text-xs text-text-muted">
                 <ImageIcon className="w-3 h-3" />
                 <span>Supports JPG, PNG, TIFF</span>
             </div>

@@ -75,9 +75,37 @@ const chatSlice = createSlice({
                     session.title = 'New Chat';
                 }
             }
+        },
+        deleteSession: (state, action: PayloadAction<string>) => {
+            const sessionIdToDelete = action.payload;
+
+            // Remove session data
+            state.sessions = state.sessions.filter(s => s.id !== sessionIdToDelete);
+            delete state.messages[sessionIdToDelete];
+            delete state.sessionImages[sessionIdToDelete];
+
+            // If deleted session was active, switch to another one
+            if (state.currentSessionId === sessionIdToDelete) {
+                if (state.sessions.length > 0) {
+                    state.currentSessionId = state.sessions[0].id;
+                } else {
+                    // If no sessions left, create a new one
+                    const newSession: Session = {
+                        id: uuidv4(),
+                        title: 'New Chat',
+                        createdAt: Date.now(),
+                        lastMessageAt: Date.now(),
+                        preview: 'Start a new conversation...',
+                    };
+                    state.sessions.push(newSession);
+                    state.currentSessionId = newSession.id;
+                    state.messages[newSession.id] = [];
+                    state.sessionImages[newSession.id] = null;
+                }
+            }
         }
     },
 });
 
-export const { createSession, switchSession, addMessage, setUploading, setUploadedImage, clearImage, clearChat } = chatSlice.actions;
+export const { createSession, switchSession, addMessage, setUploading, setUploadedImage, clearImage, clearChat, deleteSession } = chatSlice.actions;
 export default chatSlice.reducer;
