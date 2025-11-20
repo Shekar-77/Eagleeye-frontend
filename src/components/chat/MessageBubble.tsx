@@ -12,13 +12,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
 
     if (message.isLoading) {
         return (
-            <div className="flex gap-4 max-w-[85%]">
-                <div className="w-8 h-8 rounded-full bg-vibrant-teal/20 flex items-center justify-center shrink-0">
-                    <Bot className="w-5 h-5 text-vibrant-teal" />
+            <div className="flex gap-4 max-w-[85%] animate-in fade-in duration-300">
+                <div className="w-8 h-8 rounded-full bg-vibrant-teal/10 flex items-center justify-center shrink-0 border border-vibrant-teal/30 shadow-[0_0_10px_rgba(0,229,255,0.1)]">
+                    <Bot className="w-5 h-5 text-vibrant-teal animate-pulse" />
                 </div>
                 <div className="space-y-2 w-full py-2">
-                    <div className="h-4 bg-white/10 rounded w-3/4 animate-pulse"></div>
-                    <div className="h-4 bg-white/10 rounded w-1/2 animate-pulse"></div>
+                    <div className="h-4 bg-vibrant-teal/10 rounded w-3/4 animate-pulse shadow-[0_0_5px_rgba(0,229,255,0.05)]"></div>
+                    <div className="h-4 bg-vibrant-teal/10 rounded w-1/2 animate-pulse shadow-[0_0_5px_rgba(0,229,255,0.05)]" style={{ animationDelay: '0.2s' }}></div>
                 </div>
             </div>
         );
@@ -26,26 +26,29 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
 
     return (
         <div className={cn(
-            "flex gap-4 max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-300",
+            "flex gap-4 max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-300 group",
             isAi ? "self-start" : "self-end flex-row-reverse"
         )}>
             <div className={cn(
-                "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                isAi ? "bg-vibrant-teal/20 text-vibrant-teal" : "bg-bg-tertiary text-text-primary"
+                "w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-lg transition-transform duration-300 group-hover:scale-110",
+                isAi
+                    ? "bg-bg-secondary border border-vibrant-teal/30 text-accent-text shadow-[0_0_10px_rgba(0,229,255,0.15)]"
+                    : "bg-electric-blue text-white shadow-[0_0_10px_rgba(41,121,255,0.3)]"
             )}>
                 {isAi ? <Bot className="w-5 h-5" /> : <User className="w-5 h-5" />}
             </div>
 
             <div className={cn(
-                "p-4 rounded-2xl text-sm leading-relaxed shadow-sm",
+                "relative p-4 text-base leading-relaxed shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-[1.01]",
                 isAi
-                    ? "bg-bg-secondary border border-border-base text-text-primary rounded-tl-none"
-                    : "bg-vibrant-teal text-deep-space-blue font-medium rounded-tr-none"
+                    ? "rounded-2xl rounded-tl-none bg-bg-secondary border border-vibrant-teal/20 text-text-primary shadow-[0_0_15px_rgba(0,229,255,0.05)]"
+                    : "rounded-2xl rounded-tr-none bg-gradient-to-br from-electric-blue to-blue-600 text-white border border-white/10"
             )}>
                 {message.content}
+
                 <div className={cn(
-                    "text-[10px] mt-2 opacity-50",
-                    isAi ? "text-text-muted" : "text-deep-space-blue/70"
+                    "text-xs mt-2 font-mono tracking-wide",
+                    isAi ? "text-text-muted" : "text-white/70"
                 )}>
                     {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </div>
