@@ -39,15 +39,15 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
             </div>
 
             <div className={cn(
-                "relative p-4 text-base leading-relaxed shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-[1.01]",
+                "relative p-4 text-sm md:text-base leading-relaxed shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-[1.01]",
                 isAi
                     ? "rounded-2xl rounded-tl-none bg-bg-secondary border border-vibrant-teal/20 text-text-primary shadow-[0_0_15px_rgba(0,229,255,0.05)]"
                     : "rounded-2xl rounded-tr-none bg-gradient-to-br from-electric-blue to-blue-600 text-white border border-white/10"
             )}>
-                {message.content}
+                {message.content || <span className="italic opacity-50">Empty message</span>}
 
                 <div className={cn(
-                    "text-xs mt-2 font-mono tracking-wide",
+                    "text-[10px] md:text-xs mt-2 font-mono tracking-wide",
                     isAi ? "text-text-muted" : "text-white/70"
                 )}>
                     {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

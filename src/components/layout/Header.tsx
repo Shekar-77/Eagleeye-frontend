@@ -7,9 +7,10 @@ import ConfirmationModal from '../ui/ConfirmationModal';
 
 interface HeaderProps {
     toggleSidebar: () => void;
+    toggleRightSidebar: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ toggleSidebar }) => {
+const Header: React.FC<HeaderProps> = ({ toggleSidebar, toggleRightSidebar }) => {
     const dispatch = useAppDispatch();
     const { currentSessionId, messages } = useAppSelector((state) => state.chat);
     const [isClearModalOpen, setIsClearModalOpen] = useState(false);
@@ -18,7 +19,6 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar }) => {
     const hasContent = currentSessionId && (messages[currentSessionId]?.length > 0);
 
     useEffect(() => {
-        // Check initial theme
         if (document.documentElement.classList.contains('light-mode')) {
             setIsLightMode(true);
         }
@@ -67,8 +67,8 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar }) => {
                         <div className="w-8 h-8 bg-text-primary rounded-full flex items-center justify-center">
                             <span className="text-bg-primary font-bold text-xs">ISRO</span>
                         </div>
-                        <h1 className="text-xl font-bold font-heading tracking-tight text-text-primary">
-                            GeoNLI <span className="text-vibrant-teal font-light">Image Chat</span>
+                        <h1 className="text-base md:text-xl font-bold font-heading tracking-tight text-text-primary truncate">
+                            GeoNLI <span className="text-vibrant-teal font-light hidden sm:inline">Image Chat</span>
                         </h1>
                     </div>
                 </div>

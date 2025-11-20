@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { MessageSquare, Clock, Trash2 } from 'lucide-react';
+import { MessageSquare, Clock, Trash2, PlusCircle, Trash, X } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
-import { switchSession, deleteSession } from '@/lib/features/chat/chatSlice';
+import { switchSession, deleteSession, createSession, clearChat } from '@/lib/features/chat/chatSlice';
 import { cn } from '@/lib/utils';
 import ConfirmationModal from '../ui/ConfirmationModal';
 
@@ -11,13 +11,27 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
-    const { sessions, currentSessionId } = useAppSelector((state) => state.chat);
+    const { sessions, currentSessionId, messages } = useAppSelector((state) => state.chat);
     const dispatch = useAppDispatch();
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [clearChatModalOpen, setClearChatModalOpen] = useState(false);
     const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
+
+    const hasContent = currentSessionId && (messages[currentSessionId]?.length > 0);
 
     const handleSessionClick = (sessionId: string) => {
         dispatch(switchSession(sessionId));
+        if (window.innerWidth < 1024) onClose();
+    };
+
+    const handleNewChat = () => {
+        dispatch(createSession());
+        if (window.innerWidth < 1024) onClose();
+    };
+
+    const handleClearChat = () => {
+        dispatch(clearChat());
+        setClearChatModalOpen(false);
         if (window.innerWidth < 1024) onClose();
     };
 
@@ -46,21 +60,65 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 variant="danger"
             />
 
-            {/* Mobile Overlay */}
+            <ConfirmationModal
+                isOpen={clearChatModalOpen}
+                onClose={() => setClearChatModalOpen(false)}
+                onConfirm={handleClearChat}
+                title="Clear Current Chat"
+                message="Are you sure you want to clear all messages and images in this chat? This action cannot be undone."
+                confirmText="Clear Chat"
+                variant="danger"
+            />
+
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
+                    className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[55] lg:hidden"
                     onClick={onClose}
                 />
             )}
 
-            {/* Sidebar Container */}
             <aside className={cn(
-                "fixed lg:static inset-y-0 left-0 z-40 w-64 bg-bg-secondary border-r border-border-base transform transition-transform duration-300 ease-in-out flex flex-col",
+                "fixed lg:static inset-y-0 left-0 z-[60] w-64 bg-bg-secondary border-r border-border-base transform transition-transform duration-300 ease-in-out flex flex-col",
                 isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0 lg:w-0 lg:border-none lg:overflow-hidden"
             )}>
-                <div className="p-4 border-b border-border-base h-16 flex items-center">
-                    <div className="flex items-center gap-2 text-text-secondary text-xs font-medium uppercase tracking-wider">
+                <div className="p-4 border-b border-border-base flex flex-col gap-4">
+                    {/* Mobile Header with Close Button */}
+                    <div className="flex items-center justify-between lg:hidden">
+                        <span className="font-heading font-bold text-lg text-text-primary">Menu</span>
+                        <button
+                            onClick={onClose}
+                            className="p-2 hover:bg-bg-tertiary rounded-lg text-text-secondary hover:text-text-primary transition-colors"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </div>
+
+                    {/* Mobile Actions */}
+                    <div className="flex items-center gap-2 lg:hidden">
+                        <button
+                            onClick={handleNewChat}
+                            className="flex-1 flex items-center justify-center gap-2 bg-vibrant-teal hover:bg-teal-400 text-deep-space-blue py-2 rounded-lg font-medium transition-all text-xs"
+                        >
+                            <PlusCircle className="w-3.5 h-3.5" />
+                            <span>New Chat</span>
+                        </button>
+                        <button
+                            onClick={() => setClearChatModalOpen(true)}
+                            disabled={!hasContent}
+                            className={cn(
+                                "flex-1 flex items-center justify-center gap-2 p-2 rounded-lg transition-all border font-medium text-xs",
+                                hasContent
+                                    ? "border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/50"
+                                    : "border-border-base text-text-muted opacity-50 cursor-not-allowed"
+                            )}
+                            title="Clear Current Chat"
+                        >
+                            <Trash className="w-3.5 h-3.5" />
+                            <span>Clear</span>
+                        </button>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-text-secondary text-[10px] font-medium uppercase tracking-wider">
                         <Clock className="w-3 h-3" />
                         <span>Recent Sessions</span>
                     </div>
@@ -99,7 +157,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                             <div
                                 onClick={(e) => initiateDelete(e, session.id)}
                                 className={cn(
-                                    "absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity",
+                                    "absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity",
                                     currentSessionId === session.id
                                         ? "hover:bg-vibrant-teal/20 text-vibrant-teal"
                                         : "hover:bg-red-500/10 hover:text-red-500 text-text-muted"

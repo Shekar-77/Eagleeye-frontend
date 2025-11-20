@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -23,10 +24,17 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
     cancelText = 'Cancel',
     variant = 'danger'
 }) => {
-    if (!isOpen) return null;
+    const [mounted, setMounted] = useState(false);
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    useEffect(() => {
+        setMounted(true);
+        return () => setMounted(false);
+    }, []);
+
+    if (!isOpen || !mounted) return null;
+
+    return createPortal(
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
             {/* Backdrop */}
             <div
                 className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
@@ -50,18 +58,18 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                         <AlertTriangle className="w-6 h-6" />
                     </div>
 
-                    <h3 className="text-xl font-bold text-text-primary mb-2">
+                    <h3 className="text-lg md:text-xl font-bold text-text-primary mb-2">
                         {title}
                     </h3>
 
-                    <p className="text-text-secondary mb-8 leading-relaxed">
+                    <p className="text-sm md:text-base text-text-secondary mb-8 leading-relaxed">
                         {message}
                     </p>
 
                     <div className="flex items-center gap-3 w-full">
                         <button
                             onClick={onClose}
-                            className="flex-1 px-4 py-2.5 rounded-xl font-medium text-text-primary bg-bg-tertiary hover:bg-bg-tertiary/80 transition-colors border border-border-base"
+                            className="flex-1 px-4 py-2.5 rounded-xl font-medium text-sm md:text-base text-text-primary bg-bg-tertiary hover:bg-bg-tertiary/80 transition-colors border border-border-base"
                         >
                             {cancelText}
                         </button>
@@ -71,7 +79,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                                 onClose();
                             }}
                             className={cn(
-                                "flex-1 px-4 py-2.5 rounded-xl font-medium text-white transition-colors shadow-lg",
+                                "flex-1 px-4 py-2.5 rounded-xl font-medium text-sm md:text-base text-white transition-colors shadow-lg",
                                 variant === 'danger'
                                     ? "bg-red-500 hover:bg-red-600 shadow-red-500/20"
                                     : "bg-yellow-500 hover:bg-yellow-600 shadow-yellow-500/20"
@@ -82,7 +90,8 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                     </div>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

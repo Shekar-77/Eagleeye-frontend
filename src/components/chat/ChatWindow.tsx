@@ -173,7 +173,7 @@ const ChatWindow: React.FC = () => {
         if (m.id === 'loading-skeleton') {
             return index === currentMessages.length - 1;
         }
-        return true;
+        return m.content && m.content.trim().length > 0;
     });
 
     return (
@@ -186,20 +186,20 @@ const ChatWindow: React.FC = () => {
                                 <Bot className="w-6 h-6 text-vibrant-teal" />
                             </div>
                         </div>
-                        <h2 className="text-2xl font-bold text-text-primary mb-2">
+                        <h2 className="text-xl md:text-2xl font-bold text-text-primary mb-2">
                             {uploadedImage ? "Ready to Analyze" : "Welcome to GeoNLI"}
                         </h2>
-                        <p className="text-text-secondary max-w-md mb-8">
+                        <p className="text-sm md:text-base text-text-secondary max-w-md mb-8">
                             {uploadedImage
                                 ? "Ask me anything about the satellite image you just uploaded."
                                 : "Upload a satellite image to start analyzing geospatial data with AI."}
                         </p>
                         {!uploadedImage && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-lg w-full">
-                                <div className="p-3 bg-bg-secondary border border-border-base rounded-xl text-sm text-text-muted text-left">
+                                <div className="p-3 bg-bg-secondary border border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left">
                                     "Identify water bodies in this image"
                                 </div>
-                                <div className="p-3 bg-bg-secondary border border-border-base rounded-xl text-sm text-text-muted text-left">
+                                <div className="p-3 bg-bg-secondary border border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left">
                                     "Calculate the green cover percentage"
                                 </div>
                             </div>
@@ -231,7 +231,7 @@ const ChatWindow: React.FC = () => {
 
                 {isListening && inputValue && (
                     <div className="absolute bottom-full left-4 right-4 mb-4 p-4 bg-bg-secondary/90 backdrop-blur-md border border-vibrant-teal/30 rounded-xl shadow-lg animate-in fade-in slide-in-from-bottom-2 z-30 max-h-40 overflow-y-auto">
-                        <p className="text-text-primary font-medium leading-relaxed">
+                        <p className="text-sm md:text-base text-text-primary font-medium leading-relaxed">
                             {inputValue}
                             <span className="inline-block w-2 h-4 ml-1 bg-vibrant-teal animate-pulse align-middle"></span>
                         </p>
@@ -269,7 +269,7 @@ const ChatWindow: React.FC = () => {
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
                             placeholder={isListening ? (isSpeaking ? "Speaking..." : "Listening...") : (uploadedImage ? "Ask about the image..." : "Upload an image first...")}
-                            className="w-full bg-transparent border-none outline-none text-text-primary placeholder-text-muted px-2 pr-24"
+                            className="w-full bg-transparent border-none outline-none text-xs md:text-sm text-text-primary placeholder-text-muted px-2 pr-24"
                             disabled={!isListening && !uploadedImage && displayMessages.length === 0}
                         />
 

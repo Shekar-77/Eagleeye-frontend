@@ -81,14 +81,14 @@ const ImageUploader: React.FC = () => {
                 )} />
             </div>
 
-            <h3 className="text-lg font-semibold text-text-primary mb-2">
+            <h3 className="text-base md:text-lg font-semibold text-text-primary mb-2">
                 Upload Geospatial Image
             </h3>
-            <p className="text-sm text-text-secondary max-w-xs mx-auto">
+            <p className="text-xs md:text-sm text-text-secondary max-w-xs mx-auto">
                 Drag & drop your satellite imagery here, or click to browse files.
             </p>
 
-            <div className="mt-6 flex items-center gap-2 text-xs text-text-muted">
+            <div className="mt-6 flex items-center gap-2 text-[10px] md:text-xs text-text-muted">
                 <ImageIcon className="w-3 h-3" />
                 <span>Supports JPG, PNG, TIFF</span>
             </div>

@@ -77,15 +77,15 @@ const ImageViewer: React.FC = () => {
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6 pt-12 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
                     <div className="flex items-start justify-between">
                         <div>
-                            <h3 className="text-white font-medium truncate max-w-[200px]">{imageMetadata?.name}</h3>
-                            <p className="text-xs text-gray-300 mt-1">
+                            <h3 className="text-sm md:text-base text-white font-medium truncate max-w-[200px]">{imageMetadata?.name}</h3>
+                            <p className="text-[10px] md:text-xs text-gray-300 mt-1">
                                 {(imageMetadata?.size || 0) / 1024 / 1024 < 1
                                     ? `${((imageMetadata?.size || 0) / 1024).toFixed(2)} KB`
                                     : `${((imageMetadata?.size || 0) / 1024 / 1024).toFixed(2)} MB`}
                             </p>
                         </div>
                         {imageMetadata?.coordinates && (
-                            <div className="flex items-center gap-1.5 text-vibrant-teal bg-vibrant-teal/10 px-2 py-1 rounded text-xs font-mono">
+                            <div className="flex items-center gap-1.5 text-vibrant-teal bg-vibrant-teal/10 px-2 py-1 rounded text-[10px] md:text-xs font-mono">
                                 <MapPin className="w-3 h-3" />
                                 {imageMetadata.coordinates.lat.toFixed(4)}, {imageMetadata.coordinates.lng.toFixed(4)}
                             </div>
