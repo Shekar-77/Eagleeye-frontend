@@ -16,7 +16,7 @@ import RightSidebar from '@/components/layout/RightSidebar';
 export default function Home() {
   const dispatch = useAppDispatch();
   const { currentSessionId, sessions, sessionImages } = useAppSelector((state) => state.chat);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
 
   // Get the current session's image
