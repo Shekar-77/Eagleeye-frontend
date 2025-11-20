@@ -29,7 +29,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="absolute right-0 top-full mt-2 z-50 w-64 bg-bg-secondary border border-border-base rounded-xl shadow-xl p-4 animate-in fade-in zoom-in-95 duration-200">
+        <div className="absolute right-0 top-full mt-2 z-50 w-64 bg-bg-secondary/90 backdrop-blur-xl border border-border-base rounded-xl shadow-xl p-4 animate-in fade-in zoom-in-95 duration-200">
             <h2 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-3">Settings</h2>
 
             <div className="space-y-2">

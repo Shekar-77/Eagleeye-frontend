@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
-import { Menu, Settings, User, HelpCircle, PlusCircle, Trash2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Menu, User, HelpCircle, PlusCircle, Trash2, Sun, Moon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { createSession, clearChat } from '@/lib/features/chat/chatSlice';
 import { cn } from '@/lib/utils';
-import SettingsModal from './SettingsModal';
 import ConfirmationModal from '../ui/ConfirmationModal';
 
 interface HeaderProps {
@@ -13,24 +12,27 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({ toggleSidebar }) => {
     const dispatch = useAppDispatch();
     const { currentSessionId, messages } = useAppSelector((state) => state.chat);
-    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [isClearModalOpen, setIsClearModalOpen] = useState(false);
-    const settingsRef = React.useRef<HTMLDivElement>(null);
+    const [isLightMode, setIsLightMode] = useState(false);
 
     const hasContent = currentSessionId && (messages[currentSessionId]?.length > 0);
 
-    React.useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (settingsRef.current && !settingsRef.current.contains(event.target as Node)) {
-                setIsSettingsOpen(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
+    useEffect(() => {
+        // Check initial theme
+        if (document.documentElement.classList.contains('light-mode')) {
+            setIsLightMode(true);
+        }
     }, []);
+
+    const toggleTheme = () => {
+        if (isLightMode) {
+            document.documentElement.classList.remove('light-mode');
+            setIsLightMode(false);
+        } else {
+            document.documentElement.classList.add('light-mode');
+            setIsLightMode(true);
+        }
+    };
 
     const handleNewChat = () => {
         dispatch(createSession());
@@ -95,19 +97,19 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar }) => {
                     </button>
 
                     <div className="flex items-center gap-1 border-l border-border-base pl-2 lg:pl-4">
-                        <div className="relative" ref={settingsRef}>
-                            <button
-                                onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-                                className={cn(
-                                    "p-2 rounded-lg transition-colors",
-                                    isSettingsOpen ? "bg-bg-tertiary text-text-primary" : "hover:bg-bg-tertiary text-text-secondary hover:text-text-primary"
-                                )}
-                                title="Settings"
-                            >
-                                <Settings className="w-5 h-5" />
-                            </button>
-                            <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
-                        </div>
+                        <button
+                            onClick={toggleTheme}
+                            className={cn(
+                                "p-2 rounded-lg transition-colors flex items-center justify-center",
+                                isLightMode
+                                    ? "bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20"
+                                    : "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"
+                            )}
+                            title={isLightMode ? "Switch to Dark Mode" : "Switch to Light Mode"}
+                        >
+                            {isLightMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                        </button>
+
                         <button className="p-2 hover:bg-bg-tertiary rounded-lg transition-colors text-text-secondary hover:text-text-primary" title="Help">
                             <HelpCircle className="w-5 h-5" />
                         </button>

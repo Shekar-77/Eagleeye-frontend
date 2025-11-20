@@ -10,7 +10,12 @@
 
   /* Semantic Colors - Dark Mode (Default) */
   --bg-primary: var(--color-deep-space-blue);
-  --bg-secondary: rgba(17, 34, 64, 0.7); /* More transparent for glass effect */
+  --bg-secondary: rgba(
+    17,
+    34,
+    64,
+    0.85
+  ); /* More transparent for glass effect */
   --bg-tertiary: rgba(255, 255, 255, 0.03);
 
   --text-primary: #ffffff;
