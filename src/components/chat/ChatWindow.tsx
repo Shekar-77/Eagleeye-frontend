@@ -13,8 +13,10 @@ const ChatWindow: React.FC = () => {
     const { currentSessionId, messages, sessionImages } = useAppSelector((state) => state.chat);
     const [inputValue, setInputValue] = useState('');
     const [isListening, setIsListening] = useState(false);
+    const [isSpeaking, setIsSpeaking] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const recognitionRef = useRef<any>(null);
+    const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     const [sendMessage, { isLoading: isApiLoading }] = useSendMessageMutation();
 
@@ -104,35 +106,51 @@ const ChatWindow: React.FC = () => {
                     recognitionRef.current = null;
                 }
                 setIsListening(false);
+                setIsSpeaking(false);
             } else {
                 const recognition = new SpeechRecognition();
-                recognition.continuous = true;
+                recognition.continuous = false;
                 recognition.interimResults = true;
                 recognition.lang = 'en-US';
 
                 recognitionRef.current = recognition;
 
-                // Capture current input value to append to
-                const startValue = inputValue;
+                let finalTranscript = '';
 
                 recognition.onresult = (event: any) => {
-                    let transcript = '';
-                    for (let i = 0; i < event.results.length; ++i) {
-                        transcript += event.results[i][0].transcript;
+                    setIsSpeaking(true);
+                    if (speechTimeoutRef.current) clearTimeout(speechTimeoutRef.current);
+                    speechTimeoutRef.current = setTimeout(() => setIsSpeaking(false), 500);
+
+                    let interimTranscript = '';
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        if (event.results[i].isFinal) {
+                            finalTranscript += event.results[i][0].transcript;
+                        } else {
+                            interimTranscript += event.results[i][0].transcript;
+                        }
                     }
-                    // Update input with initial value + new transcript
-                    setInputValue(startValue + (startValue ? ' ' : '') + transcript);
+                    setInputValue(finalTranscript + interimTranscript);
                 };
 
                 recognition.onerror = (event: any) => {
                     console.error("Speech recognition error", event.error);
                     setIsListening(false);
+                    setIsSpeaking(false);
                     recognitionRef.current = null;
                 };
 
                 recognition.onend = () => {
                     setIsListening(false);
+                    setIsSpeaking(false);
                     recognitionRef.current = null;
+
+                    if (finalTranscript.trim()) {
+                        setTimeout(() => {
+                            const form = document.querySelector('form');
+                            if (form) form.requestSubmit();
+                        }, 100);
+                    }
                 };
 
                 recognition.start();
@@ -199,9 +217,24 @@ const ChatWindow: React.FC = () => {
                 {isListening && (
                     <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
                         <div className="relative">
-                            <div className="absolute inset-0 bg-vibrant-teal/30 rounded-full animate-ping blur-xl scale-150"></div>
-                            <div className="absolute inset-0 bg-vibrant-teal/20 rounded-full animate-pulse blur-lg scale-125"></div>
+                            <div className={cn(
+                                "absolute inset-0 bg-vibrant-teal/30 rounded-full blur-xl transition-all duration-300",
+                                isSpeaking ? "animate-ping scale-150" : "animate-pulse scale-110"
+                            )}></div>
+                            <div className={cn(
+                                "absolute inset-0 bg-vibrant-teal/20 rounded-full blur-lg transition-all duration-300",
+                                isSpeaking ? "animate-pulse scale-125" : "scale-100"
+                            )}></div>
                         </div>
+                    </div>
+                )}
+
+                {isListening && inputValue && (
+                    <div className="absolute bottom-full left-4 right-4 mb-4 p-4 bg-bg-secondary/90 backdrop-blur-md border border-vibrant-teal/30 rounded-xl shadow-lg animate-in fade-in slide-in-from-bottom-2 z-30 max-h-40 overflow-y-auto">
+                        <p className="text-text-primary font-medium leading-relaxed">
+                            {inputValue}
+                            <span className="inline-block w-2 h-4 ml-1 bg-vibrant-teal animate-pulse align-middle"></span>
+                        </p>
                     </div>
                 )}
 
@@ -230,20 +263,34 @@ const ChatWindow: React.FC = () => {
                         )}
                     </button>
 
-                    {isListening ? (
-                        <div className="flex-1 text-center text-vibrant-teal font-medium animate-pulse">
-                            Listening...
-                        </div>
-                    ) : (
+                    <div className="flex-1 relative flex items-center">
                         <input
                             type="text"
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
-                            placeholder={uploadedImage ? "Ask about the image..." : "Upload an image first..."}
-                            className="flex-1 bg-transparent border-none outline-none text-text-primary placeholder-text-muted px-2"
-                            disabled={!uploadedImage && displayMessages.length === 0}
+                            placeholder={isListening ? (isSpeaking ? "Speaking..." : "Listening...") : (uploadedImage ? "Ask about the image..." : "Upload an image first...")}
+                            className="w-full bg-transparent border-none outline-none text-text-primary placeholder-text-muted px-2 pr-24"
+                            disabled={!isListening && !uploadedImage && displayMessages.length === 0}
                         />
-                    )}
+
+                        {isListening && (
+                            <div className="absolute right-2 flex items-center gap-1 h-6 pointer-events-none">
+                                {[...Array(5)].map((_, i) => (
+                                    <div
+                                        key={i}
+                                        className={cn(
+                                            "w-1 bg-vibrant-teal rounded-full transition-all duration-200",
+                                            isSpeaking ? "animate-wave" : "h-1.5 animate-pulse"
+                                        )}
+                                        style={{
+                                            animationDelay: `${i * 0.1}s`,
+                                            height: isSpeaking ? undefined : '4px'
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </div>
 
                     <button
                         type="submit"
