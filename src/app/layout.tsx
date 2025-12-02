@@ -27,10 +27,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${roboto.variable} ${jetbrainsMono.variable} font-sans antialiased bg-bg-primary text-text-primary overflow-hidden`}>
+      <body className={`${inter.variable} ${roboto.variable} ${jetbrainsMono.variable} font-sans antialiased bg-bg-primary text-text-primary`}>
         <StoreProvider>
           <ParticleBackground />
-          <div className="relative z-10 h-full">
+          <div className="relative z-10 min-h-screen">
             {children}
           </div>
         </StoreProvider>

@@ -1,0 +1,9 @@
+{
+    "chat.mcp.serverSampling": {
+        "isro_frontend/.vscode/mcp.json: Figma": {
+            "allowedModels": [
+                "copilot/claude-sonnet-4"
+            ]
+        }
+    }
+}
