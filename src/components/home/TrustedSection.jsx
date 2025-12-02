@@ -4,11 +4,11 @@ import React from 'react';
 
 const FeatureCard = ({ title, description, imageSide = 'left' }) => {
     return (
-        <div className="relative bg-[#010314] border border-[#664dff] rounded-3xl p-8 shadow-[0_4px_100px_rgba(102,77,255,0.2)] overflow-hidden">
-            <div className="absolute inset-0 bg-linear-to-b from-transparent via-[#6f3cf6]/10 to-[#6f3cf6]/20 blur-3xl" />
+        <div className="relative bg-[#010314] border border-[#22c55e] rounded-3xl p-8 shadow-[0_4px_100px_rgba(34,197,94,0.2)] overflow-hidden">
+            <div className="absolute inset-0 bg-linear-to-b from-transparent via-[#22c55e]/10 to-[#22c55e]/20 blur-3xl" />
 
             <div className={`relative flex items-center gap-10 ${imageSide === 'right' ? 'flex-row-reverse' : ''}`}>
-                <div className="flex-1 border border-[#2a2b3a] rounded-3xl p-8 min-h-[400px] bg-linear-to-b from-black/0 via-[#1a0d3c]/25 to-[#6633ee]">
+                <div className="flex-1 border border-[#2a2b3a] rounded-3xl p-8 min-h-[400px] bg-linear-to-b from-black/0 via-[#0d3c1a]/25 to-[#22c55e]">
                     {/* Crypto dashboard mockup */}
                     <div className="bg-[#0e1125] border-t-2 border-[#182542] rounded-2xl p-4 h-full">
                         <div className="space-y-4">
@@ -30,7 +30,7 @@ const FeatureCard = ({ title, description, imageSide = 'left' }) => {
                                             <span className="text-[#566179] text-sm">{coin}</span>
                                         </div>
                                         <span className="text-[#566179] text-sm">$23,455</span>
-                                        <div className="w-20 h-6 bg-[#4467ff]/20 rounded" />
+                                        <div className="w-20 h-6 bg-[#22c55e]/20 rounded" />
                                     </div>
                                 ))}
                             </div>
@@ -45,13 +45,13 @@ const FeatureCard = ({ title, description, imageSide = 'left' }) => {
                                 <path d="M13.5 2l3.5 8 8 3.5-8 3.5-3.5 8-3.5-8-8-3.5 8-3.5z" fill="url(#feature-star)" stroke="url(#feature-star)" />
                                 <defs>
                                     <linearGradient id="feature-star" x1="13.5" y1="2" x2="13.5" y2="24">
-                                        <stop offset="0%" stopColor="#4467ff" />
-                                        <stop offset="100%" stopColor="#664dff" />
+                                        <stop offset="0%" stopColor="#22c55e" />
+                                        <stop offset="100%" stopColor="#10b981" />
                                     </linearGradient>
                                 </defs>
                             </svg>
                         </div>
-                        <span className="bg-linear-to-r from-[#4467ff] to-[#664dff] bg-clip-text text-transparent font-medium text-xs tracking-[4px] uppercase">
+                        <span className="bg-linear-to-r from-[#22c55e] to-[#10b981] bg-clip-text text-transparent font-medium text-xs tracking-[4px] uppercase">
                             How It Works
                         </span>
                     </div>
@@ -99,7 +99,7 @@ export default function TrustedSection() {
                 </div>
 
                 <div className="flex gap-4 items-center">
-                    <button className="bg-[#010314] border-[#4467ff] border-[1.5px] px-8 py-4 rounded-full text-white text-base font-medium capitalize">
+                    <button className="bg-[#010314] border-[#22c55e] border-[1.5px] px-8 py-4 rounded-full text-white text-base font-medium capitalize">
                         Get started for free
                     </button>
                     <button className="bg-[#010314] border-[#2a2b3a] border-[1.5px] px-8 py-4 rounded-full text-white text-base font-medium capitalize flex items-center gap-2">
