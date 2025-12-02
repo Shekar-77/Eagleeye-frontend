@@ -9,7 +9,7 @@ export interface EvalResponse {
 
 export const apiSlice = createApi({
     reducerPath: 'api',
-    baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:8000' }),
+    baseQuery: fetchBaseQuery({ baseUrl: 'http://172.29.25.117:8000' }),
     endpoints: (builder) => ({
         sendMessage: builder.mutation<EvalResponse, FormData>({
             query: (body) => ({
