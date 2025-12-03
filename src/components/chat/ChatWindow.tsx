@@ -121,6 +121,7 @@ const ChatWindow: React.FC = () => {
         try {
             const formData = new FormData();
             formData.append('question', userMsg.content);
+            formData.append('session_id', currentSessionId); // Add session_id
 
             if (uploadedImage) {
                 const response = await fetch(uploadedImage);

@@ -14,9 +14,9 @@ const chatSlice = createSlice({
     name: 'chat',
     initialState,
     reducers: {
-        createSession: (state) => {
+        createSession: (state, action: PayloadAction<string | undefined>) => {
             const newSession: Session = {
-                id: uuidv4(),
+                id: action.payload || uuidv4(),
                 title: 'New Chat',
                 createdAt: Date.now(),
                 lastMessageAt: Date.now(),

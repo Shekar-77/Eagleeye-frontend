@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { MessageSquare, Clock, Trash2, PlusCircle, Trash, X } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
 import { switchSession, deleteSession, createSession, clearChat } from '@/lib/features/chat/chatSlice';
-import { useDeleteSessionMutation, useClearChatMutation } from '@/lib/features/api/apiSlice';
+import { useDeleteSessionMutation, useClearChatMutation, useCreateSessionMutation } from '@/lib/features/api/apiSlice';
 import { cn } from '@/lib/utils';
 import ConfirmationModal from '../ui/ConfirmationModal';
 
@@ -18,6 +18,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     const [clearChatModalOpen, setClearChatModalOpen] = useState(false);
     const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
 
+    const [createSessionApi, { isLoading: isCreating }] = useCreateSessionMutation();
     const [deleteSessionApi, { isLoading: isDeleting }] = useDeleteSessionMutation();
     const [clearChatApi, { isLoading: isClearing }] = useClearChatMutation();
 
@@ -28,8 +29,26 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         if (window.innerWidth < 1024) onClose();
     };
 
-    const handleNewChat = () => {
-        dispatch(createSession());
+    const handleNewChat = async () => {
+        try {
+            const newSession = await createSessionApi({ title: 'New Chat' }).unwrap();
+            // Assuming API returns the created session object with id/session_id
+            const sessionId = newSession.session_id || newSession.id;
+            // We might need to update the local store with this new session
+            // For now, let's just trigger a refetch of sessions or add it locally if we know the structure
+            // But createSession reducer in chatSlice generates a random ID. 
+            // We should probably update chatSlice to accept an ID for createSession.
+            // Or better, just refetch sessions.
+            // Let's assume we refetch sessions automatically via tags (if we had them) or just reload.
+            // But for immediate feedback, let's dispatch createSession with the ID if we modify the reducer.
+            // For now, let's just switch to it if it's in the list (which it won't be yet).
+            // Actually, let's just dispatch createSession() and let it generate a temp one? No, that breaks sync.
+            // Let's modify chatSlice to accept a session object or ID.
+            // For this step, I'll just call the API. I'll fix the reducer next.
+            dispatch(createSession(sessionId)); // Passing ID to createSession (need to update reducer)
+        } catch (error) {
+            console.error("Failed to create session:", error);
+        }
         if (window.innerWidth < 1024) onClose();
     };
 
