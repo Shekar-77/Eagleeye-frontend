@@ -251,21 +251,50 @@ const ChatWindow: React.FC = () => {
 
     if (isHistoryLoading) {
         return (
-            <div className="h-full flex items-center justify-center text-vibrant-teal">
-                <div className="flex flex-col items-center gap-4">
+            <div className="h-full flex items-center justify-center relative overflow-hidden">
+                {/* Animated background particles */}
+                <div className="absolute inset-0 opacity-30">
+                    <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-vibrant-teal rounded-full animate-ping" style={{ animationDuration: '3s' }} />
+                    <div className="absolute top-3/4 right-1/3 w-1.5 h-1.5 bg-electric-blue rounded-full animate-ping" style={{ animationDuration: '2.5s', animationDelay: '0.5s' }} />
+                    <div className="absolute bottom-1/4 left-2/3 w-2 h-2 bg-vibrant-teal rounded-full animate-ping" style={{ animationDuration: '2s', animationDelay: '1s' }} />
+                </div>
+
+                <div className="flex flex-col items-center gap-6 z-10">
                     <div className="relative">
-                        <div className="w-16 h-16 bg-gradient-to-br from-vibrant-teal/30 to-vibrant-teal/10 rounded-full animate-pulse flex items-center justify-center">
+                        {/* Outer glow rings */}
+                        <div className="absolute inset-0 rounded-full bg-vibrant-teal/20 animate-ping" style={{ animationDuration: '2s' }} />
+                        <div className="absolute -inset-2 rounded-full bg-gradient-to-r from-vibrant-teal/30 to-electric-blue/30 blur-md animate-pulse" />
+
+                        {/* Main mascot container */}
+                        <div className="relative w-24 h-24 bg-gradient-to-br from-vibrant-teal/30 to-electric-blue/20 rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(0,229,255,0.4)]">
                             <Image
                                 src="/eagleye.png"
                                 alt="EagleYe"
-                                width={48}
-                                height={48}
-                                className="rounded-full animate-bounce"
+                                width={72}
+                                height={72}
+                                className="rounded-full animate-bounce drop-shadow-[0_0_20px_rgba(0,229,255,0.6)]"
                             />
                         </div>
-                        <div className="absolute inset-0 rounded-full border-4 border-vibrant-teal border-t-transparent animate-spin" />
+
+                        {/* Spinning loader ring */}
+                        <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-vibrant-teal border-r-vibrant-teal animate-spin" style={{ animationDuration: '1.5s' }} />
+
+                        {/* Sparkle effects */}
+                        <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-vibrant-teal animate-pulse" />
+                        <Sparkles className="absolute -bottom-2 -left-2 w-5 h-5 text-electric-blue animate-pulse" style={{ animationDelay: '0.7s' }} />
                     </div>
-                    <p className="text-sm font-medium animate-pulse">Loading chat history...</p>
+
+                    <div className="relative">
+                        {/* Speech bubble pointer */}
+                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-b-8 border-l-transparent border-r-transparent border-b-vibrant-teal/40"></div>
+
+                        {/* Message bubble */}
+                        <div className="relative p-4 px-6 bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-vibrant-teal/40 rounded-2xl shadow-[0_0_30px_rgba(0,229,255,0.2)] backdrop-blur-sm">
+                            <p className="text-text-primary text-base font-medium animate-pulse">
+                                let me load our previous chats
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
         );

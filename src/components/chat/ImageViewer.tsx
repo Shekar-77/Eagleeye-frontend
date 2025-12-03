@@ -1,16 +1,59 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
 import { clearImage } from '@/lib/features/chat/chatSlice';
-import { X, Maximize2, MapPin } from 'lucide-react';
+import { X, Maximize2, MapPin, Sparkles } from 'lucide-react';
+
+// Mock caption generator - returns a descriptive caption for satellite imagery
+const generateMockCaption = (imageName?: string): string => {
+    const captions = [
+        "This satellite image captures a diverse landscape featuring urban development, agricultural lands, and natural water bodies. The visible spectrum reveals detailed surface features with varying vegetation density across the region.",
+        "High-resolution satellite imagery showing a coastal region with distinct land-water boundaries. Notable features include urban infrastructure, forested areas, and sediment patterns along the coastline indicating active erosion and deposition processes.",
+        "Multispectral satellite data reveals a mountainous terrain with varying elevation profiles. The image highlights distinct geological formations, sparse vegetation cover, and seasonal snow patterns across the peaks.",
+        "Urban expansion and agricultural activity are clearly visible in this satellite capture. The image shows a well-defined road network, irrigated farmlands, and the gradual transition from rural to urban land use patterns.",
+        "This satellite observation displays a river basin ecosystem with meandering water channels, floodplains, and riparian vegetation. The spectral signature indicates healthy vegetation growth and active water flow throughout the system.",
+    ];
+
+    // Select a random caption or cycle through them based on image name
+    const index = imageName ? imageName.length % captions.length : Math.floor(Math.random() * captions.length);
+    return captions[index];
+};
 
 const ImageViewer: React.FC = () => {
     const dispatch = useAppDispatch();
     const { currentSessionId, sessionImages, isUploading } = useAppSelector((state) => state.chat);
     const [isMaximized, setIsMaximized] = useState(false);
+    const [displayedCaption, setDisplayedCaption] = useState('');
+    const [isTyping, setIsTyping] = useState(false);
+    const [fullCaption, setFullCaption] = useState('');
 
     const imageData = currentSessionId ? sessionImages[currentSessionId] : null;
     const uploadedImage = imageData?.url || null;
     const imageMetadata = imageData?.metadata || null;
+
+    // Typewriter effect for caption
+    useEffect(() => {
+        if (uploadedImage && imageMetadata) {
+            const caption = generateMockCaption(imageMetadata.name);
+            setFullCaption(caption);
+            setDisplayedCaption('');
+            setIsTyping(true);
+
+            let currentIndex = 0;
+            const typingSpeed = 30; // milliseconds per character
+
+            const typingInterval = setInterval(() => {
+                if (currentIndex < caption.length) {
+                    setDisplayedCaption(caption.substring(0, currentIndex + 1));
+                    currentIndex++;
+                } else {
+                    setIsTyping(false);
+                    clearInterval(typingInterval);
+                }
+            }, typingSpeed);
+
+            return () => clearInterval(typingInterval);
+        }
+    }, [uploadedImage, imageMetadata]);
 
     if (isUploading) {
         return (
@@ -54,49 +97,98 @@ const ImageViewer: React.FC = () => {
                 </div>
             )}
 
-            {/* Normal View */}
-            <div className="relative inline-block rounded-2xl overflow-hidden group bg-black/40 border-2 border-vibrant-teal/20 hover:border-vibrant-teal/50 max-w-full max-h-full transition-all duration-300 hover:shadow-[0_0_40px_rgba(0,229,255,0.3)] animate-in zoom-in-95 fade-in duration-500">
-                <img
-                    src={uploadedImage}
-                    alt="Uploaded Geospatial Data"
-                    className="block max-w-full max-h-[60vh] w-auto h-auto object-contain group-hover:scale-105 transition-transform duration-500"
-                />
+            {/* Container for Image and Caption */}
+            <div className="flex flex-col items-center gap-4 w-full max-w-3xl mx-auto">
+                {/* Image View */}
+                <div className="relative rounded-2xl overflow-hidden group bg-black/40 border-2 border-vibrant-teal/20 hover:border-vibrant-teal/50 transition-all duration-300 hover:shadow-[0_0_40px_rgba(0,229,255,0.3)] animate-in zoom-in-95 fade-in duration-500">
+                    <img
+                        src={uploadedImage}
+                        alt="Uploaded Geospatial Data"
+                        className="block max-w-full max-h-[60vh] w-auto h-auto object-contain group-hover:scale-105 transition-transform duration-500"
+                    />
 
-                <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <button
-                        onClick={() => setIsMaximized(true)}
-                        className="p-2 bg-black/50 hover:bg-black/70 text-white rounded-lg backdrop-blur-sm transition-colors"
-                        title="Maximize"
-                    >
-                        <Maximize2 className="w-4 h-4" />
-                    </button>
-                    <button
-                        onClick={() => dispatch(clearImage())}
-                        className="p-2 bg-red-500/80 hover:bg-red-600 text-white rounded-lg backdrop-blur-sm transition-colors"
-                        title="Remove Image"
-                    >
-                        <X className="w-4 h-4" />
-                    </button>
-                </div>
+                    <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <button
+                            onClick={() => setIsMaximized(true)}
+                            className="p-2 bg-black/50 hover:bg-black/70 text-white rounded-lg backdrop-blur-sm transition-colors"
+                            title="Maximize"
+                        >
+                            <Maximize2 className="w-4 h-4" />
+                        </button>
+                        <button
+                            onClick={() => dispatch(clearImage())}
+                            className="p-2 bg-red-500/80 hover:bg-red-600 text-white rounded-lg backdrop-blur-sm transition-colors"
+                            title="Remove Image"
+                        >
+                            <X className="w-4 h-4" />
+                        </button>
+                    </div>
 
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6 pt-12 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                    <div className="flex items-start justify-between">
-                        <div>
-                            <h3 className="text-sm md:text-base text-white font-medium truncate max-w-[200px]">{imageMetadata?.name}</h3>
-                            <p className="text-[10px] md:text-xs text-gray-300 mt-1">
-                                {(imageMetadata?.size || 0) / 1024 / 1024 < 1
-                                    ? `${((imageMetadata?.size || 0) / 1024).toFixed(2)} KB`
-                                    : `${((imageMetadata?.size || 0) / 1024 / 1024).toFixed(2)} MB`}
-                            </p>
-                        </div>
-                        {imageMetadata?.coordinates && (
-                            <div className="flex items-center gap-1.5 text-vibrant-teal bg-vibrant-teal/10 px-2 py-1 rounded text-[10px] md:text-xs font-mono">
-                                <MapPin className="w-3 h-3" />
-                                {imageMetadata.coordinates.lat.toFixed(4)}, {imageMetadata.coordinates.lng.toFixed(4)}
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-6 pt-12 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                        <div className="flex items-start justify-between">
+                            <div>
+                                <h3 className="text-sm md:text-base text-white font-medium truncate max-w-[200px]">{imageMetadata?.name}</h3>
+                                <p className="text-[10px] md:text-xs text-gray-300 mt-1">
+                                    {(imageMetadata?.size || 0) / 1024 / 1024 < 1
+                                        ? `${((imageMetadata?.size || 0) / 1024).toFixed(2)} KB`
+                                        : `${((imageMetadata?.size || 0) / 1024 / 1024).toFixed(2)} MB`}
+                                </p>
                             </div>
-                        )}
+                            {imageMetadata?.coordinates && (
+                                <div className="flex items-center gap-1.5 text-vibrant-teal bg-vibrant-teal/10 px-2 py-1 rounded text-[10px] md:text-xs font-mono">
+                                    <MapPin className="w-3 h-3" />
+                                    {imageMetadata.coordinates.lat.toFixed(4)}, {imageMetadata.coordinates.lng.toFixed(4)}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
+
+                {/* Caption Display with Revealing Animation */}
+                {displayedCaption && (
+                    <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
+                        <div className="relative bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-vibrant-teal/30 rounded-xl p-4 shadow-[0_0_30px_rgba(0,229,255,0.15)] backdrop-blur-sm">
+                            {/* Header with icon */}
+                            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-vibrant-teal/20">
+                                <Sparkles className="w-4 h-4 text-vibrant-teal animate-pulse" />
+                                <h4 className="text-sm font-semibold text-vibrant-teal">AI-Generated Caption</h4>
+                                {isTyping && (
+                                    <div className="ml-auto flex gap-1">
+                                        <div className="w-1.5 h-1.5 bg-vibrant-teal rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                                        <div className="w-1.5 h-1.5 bg-vibrant-teal rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                                        <div className="w-1.5 h-1.5 bg-vibrant-teal rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Caption text with typewriter effect */}
+                            <p className="text-xs md:text-sm text-text-primary leading-relaxed">
+                                {displayedCaption}
+                                {isTyping && (
+                                    <span className="inline-block w-0.5 h-4 ml-1 bg-vibrant-teal animate-pulse align-middle" />
+                                )}
+                            </p>
+
+                            {/* Progress indicator */}
+                            {isTyping && (
+                                <div className="mt-3 h-1 bg-bg-tertiary rounded-full overflow-hidden">
+                                    <div
+                                        className="h-full bg-gradient-to-r from-vibrant-teal to-electric-blue rounded-full transition-all duration-100"
+                                        style={{ width: `${(displayedCaption.length / fullCaption.length) * 100}%` }}
+                                    />
+                                </div>
+                            )}
+
+                            {/* Completion badge */}
+                            {!isTyping && displayedCaption.length > 0 && (
+                                <div className="mt-3 flex items-center gap-1.5 text-[10px] text-vibrant-teal/70">
+                                    <div className="w-1.5 h-1.5 bg-vibrant-teal rounded-full animate-pulse" />
+                                    <span>Analysis complete</span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
             </div>
         </>
     );

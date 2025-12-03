@@ -221,10 +221,6 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                         </div>
                     )}
                 </div>
-
-                <div className="p-4 border-t border-border-base text-xs text-text-muted text-center">
-                    &copy; 2024 GeoNLI Image Chat
-                </div>
             </aside>
         </>
     );

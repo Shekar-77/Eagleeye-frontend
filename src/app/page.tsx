@@ -60,6 +60,9 @@ export default function Home() {
       if (window.innerWidth < 1024) {
         setIsSidebarOpen(false);
         setIsRightSidebarOpen(false);
+      } else {
+        // On desktop, keep sidebar open
+        setIsSidebarOpen(true);
       }
     };
 
