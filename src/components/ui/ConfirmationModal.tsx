@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, X, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ConfirmationModalProps {
@@ -12,6 +12,7 @@ interface ConfirmationModalProps {
     confirmText?: string;
     cancelText?: string;
     variant?: 'danger' | 'warning';
+    isLoading?: boolean;
 }
 
 const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -22,7 +23,8 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
     message,
     confirmText = 'Confirm',
     cancelText = 'Cancel',
-    variant = 'danger'
+    variant = 'danger',
+    isLoading = false
 }) => {
     const [mounted, setMounted] = useState(false);
 
@@ -38,14 +40,15 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             {/* Backdrop */}
             <div
                 className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
-                onClick={onClose}
+                onClick={isLoading ? undefined : onClose}
             />
 
             {/* Modal */}
             <div className="relative w-full max-w-md bg-bg-secondary border border-border-base rounded-2xl shadow-2xl p-6 animate-in zoom-in-95 fade-in duration-200">
                 <button
                     onClick={onClose}
-                    className="absolute right-4 top-4 p-2 text-text-secondary hover:text-text-primary hover:bg-bg-tertiary rounded-lg transition-colors"
+                    disabled={isLoading}
+                    className="absolute right-4 top-4 p-2 text-text-secondary hover:text-text-primary hover:bg-bg-tertiary rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <X className="w-5 h-5" />
                 </button>
@@ -69,22 +72,26 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                     <div className="flex items-center gap-3 w-full">
                         <button
                             onClick={onClose}
-                            className="flex-1 px-4 py-2.5 rounded-xl font-medium text-sm md:text-base text-text-primary bg-bg-tertiary hover:bg-bg-tertiary/80 transition-colors border border-border-base"
+                            disabled={isLoading}
+                            className="flex-1 px-4 py-2.5 rounded-xl font-medium text-sm md:text-base text-text-primary bg-bg-tertiary hover:bg-bg-tertiary/80 transition-colors border border-border-base disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {cancelText}
                         </button>
                         <button
                             onClick={() => {
                                 onConfirm();
-                                onClose();
+                                // Don't close immediately if loading, let parent handle it or wait for effect
                             }}
+                            disabled={isLoading}
                             className={cn(
-                                "flex-1 px-4 py-2.5 rounded-xl font-medium text-sm md:text-base text-white transition-colors shadow-lg",
+                                "flex-1 px-4 py-2.5 rounded-xl font-medium text-sm md:text-base text-white transition-colors shadow-lg flex items-center justify-center gap-2",
                                 variant === 'danger'
                                     ? "bg-red-500 hover:bg-red-600 shadow-red-500/20"
-                                    : "bg-yellow-500 hover:bg-yellow-600 shadow-yellow-500/20"
+                                    : "bg-yellow-500 hover:bg-yellow-600 shadow-yellow-500/20",
+                                isLoading && "opacity-80 cursor-wait"
                             )}
                         >
+                            {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                             {confirmText}
                         </button>
                     </div>

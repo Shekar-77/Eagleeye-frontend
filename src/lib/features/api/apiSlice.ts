@@ -18,7 +18,25 @@ export const apiSlice = createApi({
                 body,
             }),
         }),
+        getChatHistory: builder.query<any, string>({
+            query: (sessionId) => `/geoNLI/chats/${sessionId}`,
+        }),
+        deleteSession: builder.mutation<void, string>({
+            query: (sessionId) => ({
+                url: `/geoNLI/sessions/${sessionId}`,
+                method: 'DELETE',
+            }),
+        }),
+        clearChat: builder.mutation<void, string>({
+            query: (sessionId) => ({
+                url: `/geoNLI/chats/${sessionId}/clear`,
+                method: 'POST',
+            }),
+        }),
+        getSessions: builder.query<any, void>({
+            query: () => '/geoNLI/sessions',
+        }),
     }),
 });
 
-export const { useSendMessageMutation } = apiSlice;
+export const { useSendMessageMutation, useGetChatHistoryQuery, useDeleteSessionMutation, useClearChatMutation, useGetSessionsQuery } = apiSlice;

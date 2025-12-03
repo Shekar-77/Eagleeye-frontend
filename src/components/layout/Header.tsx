@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Menu, User, HelpCircle, PlusCircle, Trash2, Sun, Moon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { createSession, clearChat } from '@/lib/features/chat/chatSlice';
+import { useClearChatMutation } from '@/lib/features/api/apiSlice';
 import { cn } from '@/lib/utils';
 import ConfirmationModal from '../ui/ConfirmationModal';
 
@@ -15,6 +16,8 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, toggleRightSidebar }) =>
     const { currentSessionId, messages } = useAppSelector((state) => state.chat);
     const [isClearModalOpen, setIsClearModalOpen] = useState(false);
     const [isLightMode, setIsLightMode] = useState(false);
+
+    const [clearChatApi, { isLoading: isClearing }] = useClearChatMutation();
 
     const hasContent = currentSessionId && (messages[currentSessionId]?.length > 0);
 
@@ -38,20 +41,32 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, toggleRightSidebar }) =>
         dispatch(createSession());
     };
 
-    const handleClearChat = () => {
-        dispatch(clearChat());
+    const handleClearChat = async () => {
+        if (currentSessionId) {
+            try {
+                await clearChatApi(currentSessionId).unwrap();
+                dispatch(clearChat());
+                setIsClearModalOpen(false);
+            } catch (error) {
+                console.error("Failed to clear chat:", error);
+                setIsClearModalOpen(false);
+            }
+        } else {
+            setIsClearModalOpen(false);
+        }
     };
 
     return (
         <>
             <ConfirmationModal
                 isOpen={isClearModalOpen}
-                onClose={() => setIsClearModalOpen(false)}
+                onClose={() => !isClearing && setIsClearModalOpen(false)}
                 onConfirm={handleClearChat}
                 title="Clear Current Chat"
                 message="Are you sure you want to clear all messages and images in this chat? This action cannot be undone."
                 confirmText="Clear Chat"
                 variant="danger"
+                isLoading={isClearing}
             />
 
             <header className="h-16 bg-glass-bg backdrop-blur-md border-b border-border-base fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 lg:px-6">

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { MessageSquare, Clock, Trash2, PlusCircle, Trash, X } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
 import { switchSession, deleteSession, createSession, clearChat } from '@/lib/features/chat/chatSlice';
+import { useDeleteSessionMutation, useClearChatMutation } from '@/lib/features/api/apiSlice';
 import { cn } from '@/lib/utils';
 import ConfirmationModal from '../ui/ConfirmationModal';
 
@@ -17,6 +18,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     const [clearChatModalOpen, setClearChatModalOpen] = useState(false);
     const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
 
+    const [deleteSessionApi, { isLoading: isDeleting }] = useDeleteSessionMutation();
+    const [clearChatApi, { isLoading: isClearing }] = useClearChatMutation();
+
     const hasContent = currentSessionId && (messages[currentSessionId]?.length > 0);
 
     const handleSessionClick = (sessionId: string) => {
@@ -29,10 +33,21 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         if (window.innerWidth < 1024) onClose();
     };
 
-    const handleClearChat = () => {
-        dispatch(clearChat());
-        setClearChatModalOpen(false);
-        if (window.innerWidth < 1024) onClose();
+    const handleClearChat = async () => {
+        if (currentSessionId) {
+            try {
+                await clearChatApi(currentSessionId).unwrap();
+                dispatch(clearChat());
+                setClearChatModalOpen(false);
+                if (window.innerWidth < 1024) onClose();
+            } catch (error) {
+                console.error("Failed to clear chat:", error);
+                // Optionally show error toast
+                setClearChatModalOpen(false); // Close on error too? Or keep open to retry?
+            }
+        } else {
+            setClearChatModalOpen(false);
+        }
     };
 
     const initiateDelete = (e: React.MouseEvent, sessionId: string) => {
@@ -41,10 +56,18 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         setDeleteModalOpen(true);
     };
 
-    const confirmDelete = () => {
+    const confirmDelete = async () => {
         if (sessionToDelete) {
-            dispatch(deleteSession(sessionToDelete));
-            setSessionToDelete(null);
+            try {
+                await deleteSessionApi(sessionToDelete).unwrap();
+                dispatch(deleteSession(sessionToDelete));
+                setSessionToDelete(null);
+                setDeleteModalOpen(false);
+            } catch (error) {
+                console.error("Failed to delete session:", error);
+                // Optionally show error toast
+                setDeleteModalOpen(false);
+            }
         }
     };
 
@@ -52,22 +75,24 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         <>
             <ConfirmationModal
                 isOpen={deleteModalOpen}
-                onClose={() => setDeleteModalOpen(false)}
+                onClose={() => !isDeleting && setDeleteModalOpen(false)}
                 onConfirm={confirmDelete}
                 title="Delete Chat Session"
                 message="Are you sure you want to delete this chat? This action cannot be undone and all messages and images will be lost."
                 confirmText="Delete Chat"
                 variant="danger"
+                isLoading={isDeleting}
             />
 
             <ConfirmationModal
                 isOpen={clearChatModalOpen}
-                onClose={() => setClearChatModalOpen(false)}
+                onClose={() => !isClearing && setClearChatModalOpen(false)}
                 onConfirm={handleClearChat}
                 title="Clear Current Chat"
                 message="Are you sure you want to clear all messages and images in this chat? This action cannot be undone."
                 confirmText="Clear Chat"
                 variant="danger"
+                isLoading={isClearing}
             />
 
             {isOpen && (

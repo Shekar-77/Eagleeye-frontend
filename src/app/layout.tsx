@@ -3,6 +3,7 @@ import { Inter, Roboto, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import StoreProvider from "./StoreProvider";
 import ParticleBackground from "@/components/ui/ParticleBackground";
+import SessionInitializer from "@/components/layout/SessionInitializer";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const roboto = Roboto({
@@ -29,6 +30,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.variable} ${roboto.variable} ${jetbrainsMono.variable} font-sans antialiased bg-bg-primary text-text-primary`}>
         <StoreProvider>
+          <SessionInitializer />
           <ParticleBackground />
           <div className="relative z-10 min-h-screen">
             {children}

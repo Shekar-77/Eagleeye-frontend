@@ -103,9 +103,34 @@ const chatSlice = createSlice({
                     state.sessionImages[newSession.id] = null;
                 }
             }
+        },
+        setSessionHistory: (state, action: PayloadAction<{ sessionId: string; messages: Message[]; image: string | null }>) => {
+            const { sessionId, messages, image } = action.payload;
+            state.messages[sessionId] = messages;
+            if (image) {
+                state.sessionImages[sessionId] = {
+                    url: image,
+                    metadata: {
+                        name: 'History Image',
+                        size: 0,
+                        type: 'image/jpeg',
+                        width: 0,
+                        height: 0
+                    }
+                };
+            } else {
+                state.sessionImages[sessionId] = null;
+            }
+        },
+        setSessions: (state, action: PayloadAction<Session[]>) => {
+            state.sessions = action.payload;
+            // Ensure currentSessionId is valid or set to first available
+            if (state.sessions.length > 0 && !state.sessions.find(s => s.id === state.currentSessionId)) {
+                state.currentSessionId = state.sessions[0].id;
+            }
         }
     },
 });
 
-export const { createSession, switchSession, addMessage, setUploading, setUploadedImage, clearImage, clearChat, deleteSession } = chatSlice.actions;
+export const { createSession, switchSession, addMessage, setUploading, setUploadedImage, clearImage, clearChat, deleteSession, setSessionHistory, setSessions } = chatSlice.actions;
 export default chatSlice.reducer;

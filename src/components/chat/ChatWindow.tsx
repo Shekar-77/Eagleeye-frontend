@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Mic, StopCircle, Bot } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
-import { addMessage } from '@/lib/features/chat/chatSlice';
-import { useSendMessageMutation } from '@/lib/features/api/apiSlice';
+import { addMessage, setSessionHistory } from '@/lib/features/chat/chatSlice';
+import { useSendMessageMutation, useGetChatHistoryQuery } from '@/lib/features/api/apiSlice';
 import { Message } from '@/types';
 import { v4 as uuidv4 } from 'uuid';
 import MessageBubble from './MessageBubble';
@@ -19,6 +19,70 @@ const ChatWindow: React.FC = () => {
     const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     const [sendMessage, { isLoading: isApiLoading }] = useSendMessageMutation();
+    const { data: historyData, isSuccess: isHistoryLoaded, isLoading: isHistoryLoading } = useGetChatHistoryQuery(currentSessionId || '', {
+        skip: !currentSessionId
+    });
+
+    useEffect(() => {
+        if (isHistoryLoaded && historyData && currentSessionId) {
+            console.log("History Data Fetched:", historyData);
+
+            let apiMessages: any[] = [];
+            let apiImage: string | null = null;
+
+            // Handle different response structures
+            if (Array.isArray(historyData)) {
+                apiMessages = historyData;
+            } else if (historyData.messages && Array.isArray(historyData.messages)) {
+                apiMessages = historyData.messages;
+                apiImage = historyData.image || null;
+            } else if (historyData.chat_history && Array.isArray(historyData.chat_history)) {
+                apiMessages = historyData.chat_history;
+                apiImage = historyData.image || null;
+            }
+
+            const formattedMessages: Message[] = apiMessages.map((msg: any) => {
+                // Robust content extraction
+                let content = '';
+                if (typeof msg === 'string') {
+                    content = msg;
+                } else if (typeof msg.content === 'string') {
+                    content = msg.content;
+                } else if (typeof msg.text === 'string') {
+                    content = msg.text;
+                } else if (msg.data && typeof msg.data.content === 'string') {
+                    content = msg.data.content; // Handle LangChain style
+                } else if (msg.message && typeof msg.message === 'string') {
+                    content = msg.message;
+                }
+
+                // Robust role extraction
+                let role: 'user' | 'ai' = 'user';
+                const rawRole = msg.role || msg.type || (msg.data && msg.data.type);
+                if (rawRole === 'ai' || rawRole === 'assistant' || rawRole === 'model') {
+                    role = 'ai';
+                }
+
+                return {
+                    id: msg.id || uuidv4(),
+                    role: role,
+                    content: content,
+                    timestamp: msg.timestamp ? new Date(msg.timestamp).getTime() : Date.now(),
+                };
+            });
+
+            console.log("Formatted Messages:", formattedMessages);
+
+            // Dispatch if we have messages or an image
+            if (formattedMessages.length > 0 || apiImage) {
+                dispatch(setSessionHistory({
+                    sessionId: currentSessionId,
+                    messages: formattedMessages,
+                    image: apiImage
+                }));
+            }
+        }
+    }, [historyData, isHistoryLoaded, currentSessionId, dispatch]);
 
     const currentMessages = currentSessionId ? messages[currentSessionId] || [] : [];
     const uploadedImage = currentSessionId ? sessionImages[currentSessionId]?.url || null : null;
@@ -165,6 +229,17 @@ const ChatWindow: React.FC = () => {
         return (
             <div className="h-full flex items-center justify-center text-text-muted">
                 Select or start a new chat.
+            </div>
+        );
+    }
+
+    if (isHistoryLoading) {
+        return (
+            <div className="h-full flex items-center justify-center text-vibrant-teal">
+                <div className="flex flex-col items-center gap-3">
+                    <div className="w-10 h-10 border-4 border-vibrant-teal border-t-transparent rounded-full animate-spin" />
+                    <p className="text-sm font-medium animate-pulse">Loading chat history...</p>
+                </div>
             </div>
         );
     }

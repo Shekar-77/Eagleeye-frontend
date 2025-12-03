@@ -47,7 +47,7 @@ export default function TestimonialSection() {
                 </div>
             </div>
 
-            {/* <div className="relative w-[380px] h-80 animate-[float_6s_ease-in-out_infinite]">
+            <div className="relative w-[380px] h-80 animate-[float_6s_ease-in-out_infinite]">
                 <div className="absolute inset-0 bg-linear-to-br from-[#4467ff] to-[#664dff] rounded-3xl opacity-20 blur-3xl" />
                 <div className="relative bg-linear-to-br from-[#6f5cff] to-[#4467ff] rounded-3xl w-full h-full flex items-center justify-center shadow-2xl overflow-hidden">
                     {isClient ? (
@@ -67,7 +67,7 @@ export default function TestimonialSection() {
                         </div>
                     )}
                 </div>
-            </div> */}
+            </div>
         </div>
     );
 }

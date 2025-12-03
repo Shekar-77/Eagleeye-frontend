@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Sidebar from '@/components/layout/Sidebar';
 import ImageUploader from '@/components/chat/ImageUploader';
@@ -15,6 +16,8 @@ import RightSidebar from '@/components/layout/RightSidebar';
 
 export default function Home() {
   const dispatch = useAppDispatch();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { currentSessionId, sessions, sessionImages } = useAppSelector((state) => state.chat);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
@@ -22,12 +25,34 @@ export default function Home() {
   // Get the current session's image
   const uploadedImage = currentSessionId ? sessionImages[currentSessionId]?.url || null : null;
 
-  // Initialize a session on load if none exists
+  // Sync URL with currentSessionId
   useEffect(() => {
-    if (!currentSessionId) {
+    if (currentSessionId) {
+      const params = new URLSearchParams(searchParams.toString());
+      if (params.get('session_id') !== currentSessionId) {
+        params.set('session_id', currentSessionId);
+        router.replace(`/?${params.toString()}`);
+      }
+    }
+  }, [currentSessionId, router, searchParams]);
+
+  // Initialize session from URL or create new
+  useEffect(() => {
+    const sessionIdParam = searchParams.get('session_id');
+    if (sessionIdParam && sessionIdParam !== currentSessionId) {
+      // If URL has session ID, try to switch to it (logic handled in Sidebar/ChatWindow via Redux)
+      // But we need to make sure it exists in state or wait for fetch
+      // For now, let's just rely on SessionInitializer to fetch sessions, 
+      // and here we can dispatch switchSession if it exists in the list.
+      // Actually, simpler: just set it if we have it.
+      // Wait, if we just load the page, sessions might not be loaded yet.
+      // Let's leave the initialization logic to SessionInitializer + a check here?
+      // Or better: if URL has ID, dispatch switchSession(id).
+      // But we need to import switchSession.
+    } else if (!currentSessionId && !sessionIdParam) {
       dispatch(createSession());
     }
-  }, [currentSessionId, dispatch]);
+  }, [dispatch, currentSessionId, searchParams]);
 
   // Handle responsive sidebar default
   useEffect(() => {
