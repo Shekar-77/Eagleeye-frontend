@@ -1,36 +1,229 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ISRO Frontend
 
-## Getting Started
+A modern Next.js application with Redux state management, featuring a chat interface with image upload capabilities, particle animations, and a comprehensive dashboard.
 
-First, run the development server:
+## 📋 Table of Contents
+
+- [Project Structure](#project-structure)
+- [Features](#features)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Running the Application](#running-the-application)
+- [Building for Production](#building-for-production)
+- [Technologies Used](#technologies-used)
+
+## 📁 Project Structure
+
+```
+isro_frontend/
+├── public/                      # Static assets
+├── src/
+│   ├── app/                     # Next.js App Router
+│   │   ├── globals.css         # Global styles
+│   │   ├── layout.tsx          # Root layout component
+│   │   ├── page.tsx            # Chat page
+│   │   ├── StoreProvider.tsx   # Redux store provider
+│   │   └── home/
+│   │       └── page.jsx        # Homes page
+│   │
+│   ├── components/             # React components
+│   │   ├── chat/              # Chat-related components
+│   │   │   ├── ChatWindow.tsx       # Main chat interface
+│   │   │   ├── ImageUploader.tsx    # Image upload component
+│   │   │   ├── ImageViewer.tsx      # Image display component
+│   │   │   └── MessageBubble.tsx    # Individual message component
+│   │   │
+│   │   ├── home/              # Home page components
+│   │   │   ├── Dashboard.jsx        # Main dashboard
+│   │   │   ├── FAQSection.jsx       # FAQ section
+│   │   │   ├── Footer.jsx           # Footer component
+│   │   │   ├── Header.jsx           # Header component
+│   │   │   ├── HeroSection.jsx      # Hero section
+│   │   │   ├── MaximizeSection.jsx  # Feature showcase
+│   │   │   ├── TestimonialSection.jsx  # User testimonials
+│   │   │   └── TrustedSection.jsx   # Trust indicators
+│   │   │
+│   │   ├── layout/            # Layout components
+│   │   │   ├── Header.tsx           # App header
+│   │   │   ├── RightSidebar.tsx     # Right sidebar
+│   │   │   ├── SessionInitializer.tsx  # Session management
+│   │   │   ├── SettingsModal.tsx    # Settings modal
+│   │   │   └── Sidebar.tsx          # Left sidebar
+│   │   │
+│   │   └── ui/                # UI utility components
+│   │       ├── ConfirmationModal.tsx  # Confirmation dialogs
+│   │       └── ParticleBackground.tsx # Particle effect background
+│   │
+│   ├── lib/                   # Core library code
+│   │   ├── hooks.ts          # Custom React hooks
+│   │   ├── store.ts          # Redux store configuration
+│   │   ├── utils.ts          # Utility functions
+│   │   └── features/         # Redux features
+│   │       ├── api/
+│   │       │   └── apiSlice.ts      # RTK Query API configuration
+│   │       └── chat/
+│   │           └── chatSlice.ts     # Chat state management
+│   │
+│   └── types/                # TypeScript type definitions
+│       └── index.ts          # Shared types and interfaces
+│
+├── eslint.config.mjs         # ESLint configuration
+├── next.config.ts            # Next.js configuration
+├── next-env.d.ts            # Next.js TypeScript declarations
+├── package.json             # Project dependencies
+├── postcss.config.mjs       # PostCSS configuration
+├── tsconfig.json            # TypeScript configuration
+├── vercel.json              # Vercel deployment config
+└── README.md                # This file
+```
+
+## ✨ Features
+
+- **Modern Next.js 16**: Utilizes the latest App Router architecture
+- **Redux Toolkit**: Centralized state management with Redux Toolkit and RTK Query
+- **Chat Interface**: Interactive chat with message history and image support
+- **Image Upload**: Upload and view images within conversations
+- **Particle Animations**: Beautiful background particle effects
+- **Responsive Design**: Layout with Tailwind CSS
+- **TypeScript**: Full type safety across the application
+- **Session Management**: Persistent chat sessions with unique identifiers
+- **Modal System**: Settings and confirmation modals
+
+## 🔧 Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+- **Node.js**: Version 20.x or higher (LTS recommended)
+- **npm**: Version 10.x or higher (comes with Node.js)
+  - Alternatively, you can use **yarn**, **pnpm**, or **bun**
+
+To check your current versions:
+
+```bash
+node --version
+npm --version
+```
+
+## 📦 Installation
+
+1. **Clone the repository** (if you haven't already):
+
+```bash
+git clone https://github.com/red345686/isro_frontend.git
+cd isro_frontend
+```
+
+2. **Install dependencies**:
+
+```bash
+npm install
+```
+
+Or using alternative package managers:
+
+```bash
+# Using Yarn
+yarn install
+
+# Using pnpm
+pnpm install
+
+# Using Bun
+bun install
+```
+
+## 🚀 Running the Application
+
+### Development Mode
+
+Start the development server with hot-reload:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Or using alternative package managers:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+yarn dev    # Using Yarn
+pnpm dev    # Using pnpm
+bun dev     # Using Bun
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The application will be available at:
+- **Local**: [http://localhost:3000](http://localhost:3000)
+- **Network**: Your local IP address on port 3000
 
-## Learn More
+## 🏗️ Building for Production
 
-To learn more about Next.js, take a look at the following resources:
+### Build the Application
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Create an optimized production build:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run build
+```
 
-## Deploy on Vercel
+This command:
+- Compiles TypeScript to JavaScript
+- Optimizes React components
+- Generates static pages where possible
+- Minifies and bundles assets
+- Creates a `.next` directory with the production build
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Start Production Server
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+After building, start the production server:
+
+```bash
+npm start
+```
+
+The production server will run at [http://localhost:3000](http://localhost:3000)
+
+### Run Linting
+
+Check code quality with ESLint:
+
+```bash
+npm run lint
+```
+
+## 🛠️ Technologies Used
+
+### Core Framework
+- **Next.js 16.0.3**: React framework with App Router
+- **React 19.2.0**: UI library
+- **TypeScript 5.x**: Type-safe JavaScript
+
+### State Management
+- **Redux Toolkit 2.10.1**: State management
+- **React Redux 9.2.0**: React bindings for Redux
+- **RTK Query**: Data fetching and caching
+
+### Styling
+- **Tailwind CSS 4.x**: Utility-first CSS framework
+- **PostCSS**: CSS processing
+- **clsx & tailwind-merge**: Conditional class utilities
+
+### UI Components
+- **Lucide React**: Icon library
+- **React TSParticles**: Particle animation effects
+
+### Utilities
+- **UUID**: Unique identifier generation
+- **TypeScript Types**: Enhanced type definitions
+
+### Development Tools
+- **ESLint**: Code linting
+- **Next.js ESLint Config**: Next.js specific linting rules
+
+## 🌐 Deployment
+
+### Live Application
+
+The application is deployed and accessible at:
+
+🔗 **[https://isro-frontend-one.vercel.app/](https://isro-frontend-one.vercel.app/)**
+
+
