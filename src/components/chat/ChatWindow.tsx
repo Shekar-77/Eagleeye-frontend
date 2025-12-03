@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Mic, StopCircle, Sparkles } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
-import { addMessage, setSessionHistory } from '@/lib/features/chat/chatSlice';
-import { useSendMessageMutation, useGetChatHistoryQuery } from '@/lib/features/api/apiSlice';
+import { addMessage } from '@/lib/features/chat/chatSlice';
+import { useSendMessageMutation } from '@/lib/features/api/apiSlice';
 import { Message } from '@/types';
 import { v4 as uuidv4 } from 'uuid';
 import MessageBubble from './MessageBubble';
@@ -22,70 +22,6 @@ const ChatWindow: React.FC = () => {
     const [videoCompleted, setVideoCompleted] = useState(false);
 
     const [sendMessage, { isLoading: isApiLoading }] = useSendMessageMutation();
-    const { data: historyData, isSuccess: isHistoryLoaded, isLoading: isHistoryLoading } = useGetChatHistoryQuery(currentSessionId || '', {
-        skip: !currentSessionId
-    });
-
-    useEffect(() => {
-        if (isHistoryLoaded && historyData && currentSessionId) {
-            console.log("History Data Fetched:", historyData);
-
-            let apiMessages: any[] = [];
-            let apiImage: string | null = null;
-
-            // Handle different response structures
-            if (Array.isArray(historyData)) {
-                apiMessages = historyData;
-            } else if (historyData.messages && Array.isArray(historyData.messages)) {
-                apiMessages = historyData.messages;
-                apiImage = historyData.image || null;
-            } else if (historyData.chat_history && Array.isArray(historyData.chat_history)) {
-                apiMessages = historyData.chat_history;
-                apiImage = historyData.image || null;
-            }
-
-            const formattedMessages: Message[] = apiMessages.map((msg: any) => {
-                // Robust content extraction
-                let content = '';
-                if (typeof msg === 'string') {
-                    content = msg;
-                } else if (typeof msg.content === 'string') {
-                    content = msg.content;
-                } else if (typeof msg.text === 'string') {
-                    content = msg.text;
-                } else if (msg.data && typeof msg.data.content === 'string') {
-                    content = msg.data.content; // Handle LangChain style
-                } else if (msg.message && typeof msg.message === 'string') {
-                    content = msg.message;
-                }
-
-                // Robust role extraction
-                let role: 'user' | 'ai' = 'user';
-                const rawRole = msg.role || msg.type || (msg.data && msg.data.type);
-                if (rawRole === 'ai' || rawRole === 'assistant' || rawRole === 'model') {
-                    role = 'ai';
-                }
-
-                return {
-                    id: msg.id || uuidv4(),
-                    role: role,
-                    content: content,
-                    timestamp: msg.timestamp ? new Date(msg.timestamp).getTime() : Date.now(),
-                };
-            });
-
-            console.log("Formatted Messages:", formattedMessages);
-
-            // Dispatch if we have messages or an image
-            if (formattedMessages.length > 0 || apiImage) {
-                dispatch(setSessionHistory({
-                    sessionId: currentSessionId,
-                    messages: formattedMessages,
-                    image: apiImage
-                }));
-            }
-        }
-    }, [historyData, isHistoryLoaded, currentSessionId, dispatch]);
 
     const currentMessages = currentSessionId ? messages[currentSessionId] || [] : [];
     const uploadedImage = currentSessionId ? sessionImages[currentSessionId]?.url || null : null;
@@ -245,57 +181,6 @@ const ChatWindow: React.FC = () => {
         return (
             <div className="h-full flex items-center justify-center text-text-muted">
                 Select or start a new chat.
-            </div>
-        );
-    }
-
-    if (isHistoryLoading) {
-        return (
-            <div className="h-full flex items-center justify-center relative overflow-hidden">
-                {/* Animated background particles */}
-                <div className="absolute inset-0 opacity-30">
-                    <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-vibrant-teal rounded-full animate-ping" style={{ animationDuration: '3s' }} />
-                    <div className="absolute top-3/4 right-1/3 w-1.5 h-1.5 bg-electric-blue rounded-full animate-ping" style={{ animationDuration: '2.5s', animationDelay: '0.5s' }} />
-                    <div className="absolute bottom-1/4 left-2/3 w-2 h-2 bg-vibrant-teal rounded-full animate-ping" style={{ animationDuration: '2s', animationDelay: '1s' }} />
-                </div>
-
-                <div className="flex flex-col items-center gap-6 z-10">
-                    <div className="relative">
-                        {/* Outer glow rings */}
-                        <div className="absolute inset-0 rounded-full bg-vibrant-teal/20 animate-ping" style={{ animationDuration: '2s' }} />
-                        <div className="absolute -inset-2 rounded-full bg-gradient-to-r from-vibrant-teal/30 to-electric-blue/30 blur-md animate-pulse" />
-
-                        {/* Main mascot container */}
-                        <div className="relative w-24 h-24 bg-gradient-to-br from-vibrant-teal/30 to-electric-blue/20 rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(0,229,255,0.4)]">
-                            <Image
-                                src="/eagleye.png"
-                                alt="EagleYe"
-                                width={72}
-                                height={72}
-                                className="rounded-full animate-bounce drop-shadow-[0_0_20px_rgba(0,229,255,0.6)]"
-                            />
-                        </div>
-
-                        {/* Spinning loader ring */}
-                        <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-vibrant-teal border-r-vibrant-teal animate-spin" style={{ animationDuration: '1.5s' }} />
-
-                        {/* Sparkle effects */}
-                        <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-vibrant-teal animate-pulse" />
-                        <Sparkles className="absolute -bottom-2 -left-2 w-5 h-5 text-electric-blue animate-pulse" style={{ animationDelay: '0.7s' }} />
-                    </div>
-
-                    <div className="relative">
-                        {/* Speech bubble pointer */}
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-b-8 border-l-transparent border-r-transparent border-b-vibrant-teal/40"></div>
-
-                        {/* Message bubble */}
-                        <div className="relative p-4 px-6 bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-vibrant-teal/40 rounded-2xl shadow-[0_0_30px_rgba(0,229,255,0.2)] backdrop-blur-sm">
-                            <p className="text-text-primary text-base font-medium animate-pulse">
-                                let me load our previous chats
-                            </p>
-                        </div>
-                    </div>
-                </div>
             </div>
         );
     }

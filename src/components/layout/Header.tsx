@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Menu, User, HelpCircle, PlusCircle, Trash2, Sun, Moon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { createSession, clearChat } from '@/lib/features/chat/chatSlice';
-import { useClearChatMutation } from '@/lib/features/api/apiSlice';
 import { cn } from '@/lib/utils';
 import ConfirmationModal from '../ui/ConfirmationModal';
 import Image from 'next/image';
@@ -17,8 +16,7 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, toggleRightSidebar }) =>
     const { currentSessionId, messages } = useAppSelector((state) => state.chat);
     const [isClearModalOpen, setIsClearModalOpen] = useState(false);
     const [isLightMode, setIsLightMode] = useState(false);
-
-    const [clearChatApi, { isLoading: isClearing }] = useClearChatMutation();
+    const [isClearing, setIsClearing] = useState(false);
 
     const hasContent = currentSessionId && (messages[currentSessionId]?.length > 0);
 
@@ -42,16 +40,12 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, toggleRightSidebar }) =>
         dispatch(createSession());
     };
 
-    const handleClearChat = async () => {
+    const handleClearChat = () => {
         if (currentSessionId) {
-            try {
-                await clearChatApi(currentSessionId).unwrap();
-                dispatch(clearChat());
-                setIsClearModalOpen(false);
-            } catch (error) {
-                console.error("Failed to clear chat:", error);
-                setIsClearModalOpen(false);
-            }
+            setIsClearing(true);
+            dispatch(clearChat());
+            setIsClearing(false);
+            setIsClearModalOpen(false);
         } else {
             setIsClearModalOpen(false);
         }
