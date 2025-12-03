@@ -128,9 +128,12 @@ const chatSlice = createSlice({
             if (state.sessions.length > 0 && !state.sessions.find(s => s.id === state.currentSessionId)) {
                 state.currentSessionId = state.sessions[0].id;
             }
+        },
+        hydrateChat: (state, action: PayloadAction<ChatState>) => {
+            return { ...state, ...action.payload, isUploading: false };
         }
     },
 });
 
-export const { createSession, switchSession, addMessage, setUploading, setUploadedImage, clearImage, clearChat, deleteSession, setSessionHistory, setSessions } = chatSlice.actions;
+export const { createSession, switchSession, addMessage, setUploading, setUploadedImage, clearImage, clearChat, deleteSession, setSessionHistory, setSessions, hydrateChat } = chatSlice.actions;
 export default chatSlice.reducer;
