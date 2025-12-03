@@ -9,8 +9,8 @@ export default function Footer() {
                 <div className="flex flex-col gap-4 max-w-[380px]">
                     <div className="h-10 w-16 relative">
                         <svg viewBox="0 0 66 41" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="33" cy="20.5" r="18" fill="#4467ff" opacity="0.2" />
-                            <circle cx="33" cy="20.5" r="12" fill="#664dff" />
+                            <circle cx="33" cy="20.5" r="18" fill="#22c55e" opacity="0.2" />
+                            <circle cx="33" cy="20.5" r="12" fill="#10b981" />
                             <path d="M30 15l6 5.5-6 5.5" stroke="white" strokeWidth="2" fill="none" />
                         </svg>
                     </div>

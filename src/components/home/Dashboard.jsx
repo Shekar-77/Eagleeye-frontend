@@ -6,10 +6,10 @@ export default function Dashboard() {
     return (
         <div className="relative w-full max-w-[1200px] h-[750px] mx-auto my-16 animate-[scaleIn_0.8s_ease-out]">
             {/* Outer glow */}
-            <div className="absolute inset-0 bg-linear-to-b from-transparent via-[#6f3cf6]/10 to-[#6f3cf6]/20 blur-[132px] rounded-[42px]" />
+            <div className="absolute inset-0 bg-linear-to-b from-transparent via-[#22c55e]/10 to-[#22c55e]/20 blur-[132px] rounded-[42px]" />
 
             {/* Border glow */}
-            <div className="absolute inset-0 bg-[#010314] border border-[#664dff] rounded-[42px] shadow-[0_0_20px_rgba(102,77,255,0.3)] animate-[glow_3s_ease-in-out_infinite]" />
+            <div className="absolute inset-0 bg-[#010314] border border-[#22c55e] rounded-[42px] shadow-[0_0_20px_rgba(34,197,94,0.3)] animate-[glow_3s_ease-in-out_infinite]" />
 
             {/* Main dashboard */}
             <div className="absolute inset-0 bg-[#0a1223] rounded-[40px] overflow-hidden">
@@ -17,13 +17,13 @@ export default function Dashboard() {
                 <div className="absolute left-0 top-0 bottom-0 w-48 p-6 flex flex-col justify-between">
                     {/* Logo */}
                     <div className="flex gap-2 items-center mb-6">
-                        <div className="w-6 h-6 bg-linear-to-br from-[#664dff] to-[#4467ff] rounded-lg" />
+                        <div className="w-6 h-6 bg-linear-to-br from-[#22c55e] to-[#10b981] rounded-lg" />
                         <span className="text-white font-semibold text-base">GeoSat</span>
                     </div>
 
                     {/* Menu Items */}
                     <div className="flex-1 space-y-1">
-                        <div className="flex items-center gap-2 px-3 py-2 bg-[#664dff] rounded-lg">
+                        <div className="flex items-center gap-2 px-3 py-2 bg-[#22c55e] rounded-lg">
                             <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
                                 <div className="w-4 h-4 bg-white/80 rounded" />
                             </div>
@@ -48,7 +48,7 @@ export default function Dashboard() {
                         <p className="text-[#77798f] text-xs mb-3">
                             Embrace Proven Plan for Optimal Results.
                         </p>
-                        <button className="w-full bg-[#664dff] text-white font-semibold py-2 text-sm rounded-full shadow-[0_6px_20px_rgba(102,77,255,0.25)] transition-all duration-300 hover:scale-105 hover:shadow-[0_8px_30px_rgba(102,77,255,0.4)]">
+                        <button className="w-full bg-[#22c55e] text-white font-semibold py-2 text-sm rounded-full shadow-[0_6px_20px_rgba(34,197,94,0.25)] transition-all duration-300 hover:scale-105 hover:shadow-[0_8px_30px_rgba(34,197,94,0.4)]">
                             Discover Pro
                         </button>
                     </div>
@@ -74,12 +74,12 @@ export default function Dashboard() {
                             <div className="w-12 h-12 bg-[#10182c] rounded-full flex items-center justify-center">
                                 <div className="w-6 h-6 bg-[#566179] rounded" />
                             </div>
-                            <div className="w-12 h-12 rounded-full bg-linear-to-br from-[#4467ff] to-[#664dff]" />
+                            <div className="w-12 h-12 rounded-full bg-linear-to-br from-[#22c55e] to-[#10b981]" />
                         </div>
                     </div>
 
                     {/* Balance Card */}
-                    <div className="relative bg-linear-to-br from-[#9378fc] to-[#664dff] rounded-2xl p-6 mb-6 shadow-[0_12px_32px_rgba(102,77,255,0.25)]">
+                    <div className="relative bg-linear-to-br from-[#34d399] to-[#10b981] rounded-2xl p-6 mb-6 shadow-[0_12px_32px_rgba(34,197,94,0.25)]">
                         <div>
                             <p className="text-white/80 text-xs mb-1">Current Balance</p>
                             <div className="flex items-center gap-3">
@@ -127,7 +127,7 @@ export default function Dashboard() {
 
                             <div className="h-48 flex items-end justify-around gap-2">
                                 {[40, 60, 35, 80, 50, 70, 45].map((height, i) => (
-                                    <div key={i} className="flex-1 bg-linear-to-t from-[#4467ff] to-[#664dff] rounded-t" style={{ height: `${height}%` }} />
+                                    <div key={i} className="flex-1 bg-linear-to-t from-[#22c55e] to-[#10b981] rounded-t" style={{ height: `${height}%` }} />
                                 ))}
                             </div>
 
@@ -146,7 +146,7 @@ export default function Dashboard() {
                             <div className="space-y-2 mb-4">
                                 <div className="flex gap-2 items-center">
                                     <span className="text-xl">₿</span>
-                                    <button className="flex-1 bg-[#664dff] text-white text-sm font-semibold py-2 rounded-full">
+                                    <button className="flex-1 bg-[#22c55e] text-white text-sm font-semibold py-2 rounded-full">
                                         Exchange
                                     </button>
                                 </div>
@@ -167,7 +167,7 @@ export default function Dashboard() {
                                 </div>
                             </div>
 
-                            <button className="w-full mt-4 bg-[#664dff] text-white text-sm font-semibold py-3 rounded-full shadow-[0_6px_20px_rgba(102,77,255,0.25)]">
+                            <button className="w-full mt-4 bg-[#22c55e] text-white text-sm font-semibold py-3 rounded-full shadow-[0_6px_20px_rgba(34,197,94,0.25)]">
                                 Connect Wallet
                             </button>
                         </div>
