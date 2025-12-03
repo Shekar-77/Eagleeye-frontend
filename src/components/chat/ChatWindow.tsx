@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Mic, StopCircle, Bot } from 'lucide-react';
+import { Send, Mic, StopCircle, Sparkles } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
 import { addMessage, setSessionHistory } from '@/lib/features/chat/chatSlice';
 import { useSendMessageMutation, useGetChatHistoryQuery } from '@/lib/features/api/apiSlice';
@@ -7,6 +7,7 @@ import { Message } from '@/types';
 import { v4 as uuidv4 } from 'uuid';
 import MessageBubble from './MessageBubble';
 import { cn } from '@/lib/utils';
+import Image from 'next/image';
 
 const ChatWindow: React.FC = () => {
     const dispatch = useAppDispatch();
@@ -17,6 +18,8 @@ const ChatWindow: React.FC = () => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const recognitionRef = useRef<any>(null);
     const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const [showLoadingVideo, setShowLoadingVideo] = useState(false);
+    const [videoCompleted, setVideoCompleted] = useState(false);
 
     const [sendMessage, { isLoading: isApiLoading }] = useSendMessageMutation();
     const { data: historyData, isSuccess: isHistoryLoaded, isLoading: isHistoryLoading } = useGetChatHistoryQuery(currentSessionId || '', {
@@ -95,6 +98,18 @@ const ChatWindow: React.FC = () => {
         scrollToBottom();
     }, [currentMessages]);
 
+    // Show the loading video overlay when the API call starts.
+    useEffect(() => {
+        if (isApiLoading) {
+            setShowLoadingVideo(true);
+            setVideoCompleted(false);
+        } else {
+            // If the API finished, hide the video (if still showing)
+            setShowLoadingVideo(false);
+            setVideoCompleted(false);
+        }
+    }, [isApiLoading]);
+
     const handleSendMessage = async (e?: React.FormEvent) => {
         e?.preventDefault();
         if (!inputValue.trim() || !currentSessionId) return;
@@ -112,7 +127,7 @@ const ChatWindow: React.FC = () => {
         const aiLoadingMsg: Message = {
             id: 'loading-skeleton',
             role: 'ai',
-            content: '',
+            content: 'Hang on, I am thinking...',
             timestamp: Date.now(),
             isLoading: true,
         };
@@ -237,8 +252,19 @@ const ChatWindow: React.FC = () => {
     if (isHistoryLoading) {
         return (
             <div className="h-full flex items-center justify-center text-vibrant-teal">
-                <div className="flex flex-col items-center gap-3">
-                    <div className="w-10 h-10 border-4 border-vibrant-teal border-t-transparent rounded-full animate-spin" />
+                <div className="flex flex-col items-center gap-4">
+                    <div className="relative">
+                        <div className="w-16 h-16 bg-gradient-to-br from-vibrant-teal/30 to-vibrant-teal/10 rounded-full animate-pulse flex items-center justify-center">
+                            <Image
+                                src="/eagleye.png"
+                                alt="EagleYe"
+                                width={48}
+                                height={48}
+                                className="rounded-full animate-bounce"
+                            />
+                        </div>
+                        <div className="absolute inset-0 rounded-full border-4 border-vibrant-teal border-t-transparent animate-spin" />
+                    </div>
                     <p className="text-sm font-medium animate-pulse">Loading chat history...</p>
                 </div>
             </div>
@@ -247,7 +273,8 @@ const ChatWindow: React.FC = () => {
 
     const displayMessages = currentMessages.filter((m, index) => {
         if (m.id === 'loading-skeleton') {
-            return index === currentMessages.length - 1;
+            // Only show loading skeleton after video completes (or if video is not showing)
+            return index === currentMessages.length - 1 && (!showLoadingVideo || videoCompleted);
         }
         return m.content && m.content.trim().length > 0;
     });
@@ -257,26 +284,55 @@ const ChatWindow: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar pb-24">
                 {displayMessages.length === 0 && (
                     <div className="h-full flex flex-col items-center justify-center text-center p-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                        <div className="w-20 h-20 bg-vibrant-teal/10 rounded-full flex items-center justify-center mb-6">
-                            <div className="w-12 h-12 bg-vibrant-teal/20 rounded-full flex items-center justify-center animate-pulse">
-                                <Bot className="w-6 h-6 text-vibrant-teal" />
+                        <div className="relative mb-8 group">
+                            {/* Speech Bubble - Shows on hover only */}
+                            <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-80 opacity-0 group-hover:opacity-100 group-hover:-translate-y-4 transition-all duration-500 z-10">
+                                <div className="relative bg-gradient-to-br from-vibrant-teal/25 to-electric-blue/25 backdrop-blur-xl border-2 border-vibrant-teal/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(0,229,255,0.5)]">
+                                    <p className="text-sm font-medium text-text-primary leading-relaxed text-center">
+                                        <span className="text-vibrant-teal font-bold text-base">Hello! I am Eagle<span className="lowercase">y</span>e</span>
+                                        <span className="block mt-1">your personal assistant for remote sensing.</span>
+                                        <span className="block mt-2 text-electric-blue font-semibold">Want me to answer any query?</span>
+                                    </p>
+                                    {/* Speech bubble pointer */}
+                                    <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[16px] border-r-[16px] border-t-[16px] border-l-transparent border-r-transparent border-t-vibrant-teal/60"></div>
+                                    <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[14px] border-r-[14px] border-t-[14px] border-l-transparent border-r-transparent border-t-vibrant-teal/25 backdrop-blur-xl"></div>
+                                </div>
+                            </div>
+
+                            {/* EagleYe Mascot */}
+                            <div className="relative w-40 h-40">
+                                <div className="absolute inset-0 bg-gradient-to-br from-vibrant-teal/30 to-vibrant-teal/10 rounded-full animate-pulse" />
+                                <div className="absolute inset-3 bg-gradient-to-br from-vibrant-teal/20 to-transparent rounded-full animate-ping" style={{ animationDuration: '2s' }} />
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <Image
+                                        src="/eagleye.png"
+                                        alt="EagleYe"
+                                        width={140}
+                                        height={140}
+                                        className="rounded-full group-hover:scale-110 group-hover:rotate-12 transition-all duration-500 cursor-pointer drop-shadow-[0_0_25px_rgba(0,229,255,0.6)]"
+                                        priority
+                                    />
+                                </div>
+                                <Sparkles className="absolute -top-3 -right-3 w-8 h-8 text-vibrant-teal animate-pulse" />
+                                <Sparkles className="absolute -bottom-2 -left-2 w-6 h-6 text-electric-blue animate-pulse" style={{ animationDelay: '0.5s' }} />
+                                <Sparkles className="absolute top-5 -left-4 w-5 h-5 text-vibrant-teal animate-pulse" style={{ animationDelay: '1s' }} />
                             </div>
                         </div>
-                        <h2 className="text-xl md:text-2xl font-bold text-text-primary mb-2">
-                            {uploadedImage ? "Ready to Analyze" : "Welcome to GeoNLI"}
+                        <h2 className="text-xl md:text-2xl font-bold text-text-primary mb-2 animate-in slide-in-from-bottom-2 duration-700">
+                            {uploadedImage ? "🎯 Ready to Analyze" : "👋 Welcome to GeoNLI"}
                         </h2>
-                        <p className="text-sm md:text-base text-text-secondary max-w-md mb-8">
+                        <p className="text-sm md:text-base text-text-secondary max-w-md mb-8 animate-in slide-in-from-bottom-3 duration-700">
                             {uploadedImage
-                                ? "Ask me anything about the satellite image you just uploaded."
-                                : "Upload a satellite image to start analyzing geospatial data with AI."}
+                                ? "Ask me anything about the satellite image you just uploaded. I'm ready to help! 🚀"
+                                : "Upload a satellite image to start analyzing geospatial data with AI. Let's explore together! 🌍"}
                         </p>
                         {!uploadedImage && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-lg w-full">
-                                <div className="p-3 bg-bg-secondary border border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left">
-                                    "Identify water bodies in this image"
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-lg w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
+                                <div className="p-3 bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left hover:border-vibrant-teal/50 hover:scale-105 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all duration-300 cursor-pointer group">
+                                    <span className="group-hover:text-vibrant-teal transition-colors">💧 "Identify water bodies in this image"</span>
                                 </div>
-                                <div className="p-3 bg-bg-secondary border border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left">
-                                    "Calculate the green cover percentage"
+                                <div className="p-3 bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left hover:border-vibrant-teal/50 hover:scale-105 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all duration-300 cursor-pointer group">
+                                    <span className="group-hover:text-vibrant-teal transition-colors">🌳 "Calculate the green cover percentage"</span>
                                 </div>
                             </div>
                         )}
@@ -288,6 +344,26 @@ const ChatWindow: React.FC = () => {
                 ))}
                 <div ref={messagesEndRef} />
             </div>
+
+            {/* Loading video overlay (plays once while waiting for API) */}
+            {showLoadingVideo && !videoCompleted && (
+                <div className="absolute inset-0 z-40 flex items-center justify-center bg-bg-primary/80 backdrop-blur-sm">
+                    <video
+                        className="w-72 h-72 rounded-xl shadow-2xl"
+                        autoPlay
+                        muted
+                        playsInline
+                        onEnded={() => {
+                            setShowLoadingVideo(false);
+                            setVideoCompleted(true);
+                        }}
+                    >
+                        <source src="/loading.mp4" type="video/mp4" />
+                        <source src="/entry.mp4" type="video/mp4" />
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+            )}
 
             <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-bg-primary via-bg-primary to-transparent">
                 {isListening && (
@@ -371,7 +447,7 @@ const ChatWindow: React.FC = () => {
                     <button
                         type="submit"
                         disabled={!inputValue.trim() || isApiLoading}
-                        className="p-3 bg-vibrant-teal hover:bg-teal-400 text-deep-space-blue rounded-xl font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-3 bg-gradient-to-br from-vibrant-teal to-teal-400 hover:from-teal-400 hover:to-vibrant-teal text-deep-space-blue rounded-xl font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-110 hover:rotate-12 hover:shadow-[0_0_20px_rgba(0,229,255,0.5)] active:scale-95"
                     >
                         <Send className="w-5 h-5" />
                     </button>

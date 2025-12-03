@@ -14,12 +14,17 @@ const ImageViewer: React.FC = () => {
 
     if (isUploading) {
         return (
-            <div className="w-full h-full min-h-[400px] rounded-2xl bg-black/20 flex flex-col items-center justify-center border border-white/10">
-                <div className="relative w-16 h-16 mb-4">
-                    <div className="absolute inset-0 border-4 border-white/10 rounded-full"></div>
+            <div className="w-full h-full min-h-[400px] rounded-2xl bg-gradient-to-br from-black/20 to-vibrant-teal/5 flex flex-col items-center justify-center border-2 border-vibrant-teal/30 animate-pulse">
+                <div className="relative w-20 h-20 mb-6">
+                    <div className="absolute inset-0 border-4 border-vibrant-teal/20 rounded-full animate-ping"></div>
+                    <div className="absolute inset-0 border-4 border-vibrant-teal/30 rounded-full"></div>
                     <div className="absolute inset-0 border-4 border-vibrant-teal rounded-full border-t-transparent animate-spin"></div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="w-8 h-8 bg-vibrant-teal rounded-full animate-bounce shadow-[0_0_20px_rgba(0,229,255,0.6)]"></div>
+                    </div>
                 </div>
-                <p className="text-vibrant-teal font-medium animate-pulse">Processing Satellite Data...</p>
+                <p className="text-vibrant-teal font-bold text-lg animate-pulse">🛰️ Processing Satellite Data...</p>
+                <p className="text-vibrant-teal/70 text-sm mt-2 animate-bounce-subtle">Analyzing geospatial features</p>
             </div>
         );
     }
@@ -50,11 +55,11 @@ const ImageViewer: React.FC = () => {
             )}
 
             {/* Normal View */}
-            <div className="relative inline-block rounded-2xl overflow-hidden group bg-black/40 border border-white/10 max-w-full max-h-full">
+            <div className="relative inline-block rounded-2xl overflow-hidden group bg-black/40 border-2 border-vibrant-teal/20 hover:border-vibrant-teal/50 max-w-full max-h-full transition-all duration-300 hover:shadow-[0_0_40px_rgba(0,229,255,0.3)] animate-in zoom-in-95 fade-in duration-500">
                 <img
                     src={uploadedImage}
                     alt="Uploaded Geospatial Data"
-                    className="block max-w-full max-h-[60vh] w-auto h-auto object-contain"
+                    className="block max-w-full max-h-[60vh] w-auto h-auto object-contain group-hover:scale-105 transition-transform duration-500"
                 />
 
                 <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">

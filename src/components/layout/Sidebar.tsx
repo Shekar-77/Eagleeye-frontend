@@ -123,7 +123,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
             <aside className={cn(
                 "fixed lg:static inset-y-0 left-0 z-[60] w-64 bg-bg-secondary border-r border-border-base transform transition-transform duration-300 ease-in-out flex flex-col",
-                isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0 lg:w-0 lg:border-none lg:overflow-hidden"
+                // Mobile: slide in/out based on isOpen
+                // Desktop: always visible when isOpen is true, hidden when false
+                isOpen ? "translate-x-0" : "-translate-x-full lg:-translate-x-full"
             )}>
                 <div className="p-4 border-b border-border-base flex flex-col gap-4">
                     {/* Mobile Header with Close Button */}
