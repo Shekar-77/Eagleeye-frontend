@@ -3,6 +3,8 @@ import { Message } from '@/types';
 import { cn } from '@/lib/utils';
 import { User, Volume2, Square } from 'lucide-react';
 import Image from 'next/image';
+import ImagePointPlotter from './ImagePointPlotter';
+import QuadBoxPlotter from './QuadBoxPlotter';
 
 interface MessageBubbleProps {
     message: Message;
@@ -110,6 +112,31 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
                     : "rounded-2xl rounded-tr-none bg-gradient-to-br from-electric-blue via-blue-500 to-blue-600 text-white border border-white/20 hover:border-white/40 shadow-[0_0_15px_rgba(41,121,255,0.3)] hover:shadow-[0_0_25px_rgba(41,121,255,0.5)]"
             )}>
                 {message.content || <span className="italic opacity-50">Empty message</span>}
+
+                {/* Render image visualization when intent is 2 */}
+                {isAi && message.intent === 2 && message.imageUrl && (
+                    <div className="mt-4 w-full max-w-2xl h-96 border-2 border-vibrant-teal/30 rounded-lg overflow-hidden">
+                        {/* Render QuadBoxPlotter if boxes are present */}
+                        {message.boxes && message.boxes.length > 0 ? (
+                            <QuadBoxPlotter
+                                imageUrl={message.imageUrl}
+                                boxes={message.boxes}
+                                strokeColor="red"
+                                lineWidth={3}
+                            />
+                        ) : message.coordinates && message.coordinates.length > 0 ? (
+                            /* Render ImagePointPlotter if coordinates are present */
+                            <ImagePointPlotter
+                                imageUrl={message.imageUrl}
+                                data={message.coordinates}
+                                pointColor="red"
+                                pointRadius={6}
+                                lineColor="yellow"
+                                lineWidth={2}
+                            />
+                        ) : null}
+                    </div>
+                )}
 
                 <div className="flex items-center justify-between mt-2">
                     <div className={cn(

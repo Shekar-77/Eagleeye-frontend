@@ -4,6 +4,10 @@ export interface Message {
     content: string;
     timestamp: number;
     isLoading?: boolean;
+    intent?: number;
+    coordinates?: number[][][];
+    boxes?: number[][];
+    imageUrl?: string;
 }
 
 export interface Session {

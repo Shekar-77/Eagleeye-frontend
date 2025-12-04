@@ -83,12 +83,19 @@ const ChatWindow: React.FC = () => {
 
             const response = await sendMessage(formData).unwrap();
             const aiContent = response.outputs?.answer || response.outputs?.result || "Analysis complete.";
+            const intent = response.outputs?.intent;
+            const coordinates = response.outputs?.coordinates;
+            const boxes = response.outputs?.boxes;
 
             const aiResponse: Message = {
                 id: uuidv4(),
                 role: 'ai',
                 content: typeof aiContent === 'string' ? aiContent : JSON.stringify(aiContent),
                 timestamp: Date.now(),
+                intent: intent,
+                coordinates: coordinates,
+                boxes: boxes,
+                imageUrl: uploadedImage || undefined,
             };
 
             dispatch(addMessage({ sessionId: currentSessionId, message: aiResponse }));
