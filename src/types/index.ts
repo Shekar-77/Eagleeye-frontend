@@ -31,6 +31,7 @@ export interface ImageMetadata {
     name: string;
     size: number;
     type: string;
+    originalSize?: number;
     width?: number;
     height?: number;
     coordinates?: {

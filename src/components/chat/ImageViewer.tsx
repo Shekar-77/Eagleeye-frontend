@@ -39,7 +39,7 @@ const ImageViewer: React.FC = () => {
 
                     // Call API
                     const result = await generateCaption(formData).unwrap();
-                    const caption = result.outputs?.answer || result.outputs?.caption || '';
+                    const caption = result.caption || '';
 
                     if (caption) {
                         setFullCaption(caption);

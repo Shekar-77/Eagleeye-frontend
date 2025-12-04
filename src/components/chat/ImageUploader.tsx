@@ -34,25 +34,98 @@ const ImageUploader: React.FC = () => {
         }
     }, []);
 
-    const processFile = (file: File) => {
+    const compressImage = (file: File): Promise<{ base64: string; compressedSize: number }> => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    // Create canvas for compression
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+
+                    if (!ctx) {
+                        reject(new Error('Failed to get canvas context'));
+                        return;
+                    }
+
+                    // Calculate new dimensions (max 1920px width/height while maintaining aspect ratio)
+                    const maxDimension = 1920;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxDimension || height > maxDimension) {
+                        if (width > height) {
+                            height = (height / width) * maxDimension;
+                            width = maxDimension;
+                        } else {
+                            width = (width / height) * maxDimension;
+                            height = maxDimension;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    // Draw and compress
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Convert to JPEG with 85% quality for good balance
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.85);
+
+                    // Calculate compressed size
+                    const compressedSize = Math.round((compressedBase64.length * 3) / 4);
+
+                    resolve({ base64: compressedBase64, compressedSize });
+                };
+                img.onerror = () => reject(new Error('Failed to load image'));
+                img.src = e.target?.result as string;
+            };
+            reader.onerror = () => reject(new Error('Failed to read file'));
+            reader.readAsDataURL(file);
+        });
+    };
+
+    const processFile = async (file: File) => {
         dispatch(setUploading(true));
 
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            const base64String = reader.result as string;
+        try {
+            const { base64, compressedSize } = await compressImage(file);
+
             dispatch(setUploadedImage({
-                url: base64String,
+                url: base64,
                 metadata: {
                     name: file.name,
-                    size: file.size,
-                    type: file.type,
+                    size: compressedSize,
+                    type: 'image/jpeg', // After compression, it's always JPEG
+                    originalSize: file.size,
                     // Mock coordinates for now
                     coordinates: { lat: 12.9716, lng: 77.5946 }
                 }
             }));
-            dispatch(setUploading(false));
-        };
-        reader.readAsDataURL(file);
+        } catch (error) {
+            console.error('Image compression failed:', error);
+            // Fallback to original file if compression fails
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const base64String = reader.result as string;
+                dispatch(setUploadedImage({
+                    url: base64String,
+                    metadata: {
+                        name: file.name,
+                        size: file.size,
+                        type: file.type,
+                        // Mock coordinates for now
+                        coordinates: { lat: 12.9716, lng: 77.5946 }
+                    }
+                }));
+                dispatch(setUploading(false));
+            };
+            reader.readAsDataURL(file);
+            return;
+        }
+
+        dispatch(setUploading(false));
     };
 
     return (
