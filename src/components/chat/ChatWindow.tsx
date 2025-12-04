@@ -78,16 +78,8 @@ const ChatWindow: React.FC = () => {
                 const response = await fetch(uploadedImage);
                 const blob = await response.blob();
                 formData.append('file', blob, 'image.jpg');
-            } else {
-                const errorMsg: Message = {
-                    id: uuidv4(),
-                    role: 'ai',
-                    content: "Please upload an image first.",
-                    timestamp: Date.now(),
-                };
-                dispatch(addMessage({ sessionId: currentSessionId, message: errorMsg }));
-                return;
             }
+            // Image is now optional - API can work with or without it
 
             const response = await sendMessage(formData).unwrap();
             const aiContent = response.outputs?.answer || response.outputs?.result || "Analysis complete.";
@@ -100,12 +92,20 @@ const ChatWindow: React.FC = () => {
             };
 
             dispatch(addMessage({ sessionId: currentSessionId, message: aiResponse }));
-        } catch (error) {
+        } catch (error: any) {
             console.error("Failed to send message:", error);
+            console.error("Error details:", {
+                message: error?.message,
+                status: error?.status,
+                data: error?.data,
+                error: error?.error
+            });
+
+            // Always respond with a polite message instead of showing technical errors
             const errorMsg: Message = {
                 id: uuidv4(),
                 role: 'ai',
-                content: "Sorry, I encountered an error processing your request.",
+                content: "I am unable to answer the question for now. Please try again later.",
                 timestamp: Date.now(),
             };
             dispatch(addMessage({ sessionId: currentSessionId, message: errorMsg }));
@@ -198,12 +198,12 @@ const ChatWindow: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar pb-24">
                 {displayMessages.length === 0 && (
                     <div className="h-full flex flex-col items-center justify-center text-center p-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                        <div className="relative mb-8 group">
+                        <div className="relative mb-8 mt-28 group">
                             {/* Speech Bubble - Shows on hover only */}
-                            <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-80 opacity-0 group-hover:opacity-100 group-hover:-translate-y-4 transition-all duration-500 z-10">
+                            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-80 max-w-[90vw] opacity-0 group-hover:opacity-100 group-hover:-translate-y-4 transition-all duration-500 z-10">
                                 <div className="relative bg-gradient-to-br from-vibrant-teal/25 to-electric-blue/25 backdrop-blur-xl border-2 border-vibrant-teal/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(0,229,255,0.5)]">
                                     <p className="text-sm font-medium text-text-primary leading-relaxed text-center">
-                                        <span className="text-vibrant-teal font-bold text-base">Hello! I am Eagle<span className="lowercase">y</span>e</span>
+                                        <span className="text-vibrant-teal font-bold text-base">Hello! I am EAGLEYE</span>
                                         <span className="block mt-1">your personal assistant for remote sensing.</span>
                                         <span className="block mt-2 text-electric-blue font-semibold">Want me to answer any query?</span>
                                     </p>
@@ -220,7 +220,7 @@ const ChatWindow: React.FC = () => {
                                 <div className="absolute inset-0 flex items-center justify-center">
                                     <Image
                                         src="/eagleye.png"
-                                        alt="EagleYe"
+                                        alt="EAGLEYE"
                                         width={140}
                                         height={140}
                                         className="rounded-full group-hover:scale-110 group-hover:rotate-12 transition-all duration-500 cursor-pointer drop-shadow-[0_0_25px_rgba(0,229,255,0.6)]"
@@ -242,10 +242,16 @@ const ChatWindow: React.FC = () => {
                         </p>
                         {!uploadedImage && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-lg w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
-                                <div className="p-3 bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left hover:border-vibrant-teal/50 hover:scale-105 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all duration-300 cursor-pointer group">
+                                <div
+                                    onClick={() => setInputValue("Identify water bodies in this image")}
+                                    className="p-3 bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left hover:border-vibrant-teal/50 hover:scale-105 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all duration-300 cursor-pointer group"
+                                >
                                     <span className="group-hover:text-vibrant-teal transition-colors">💧 "Identify water bodies in this image"</span>
                                 </div>
-                                <div className="p-3 bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left hover:border-vibrant-teal/50 hover:scale-105 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all duration-300 cursor-pointer group">
+                                <div
+                                    onClick={() => setInputValue("Calculate the green cover percentage")}
+                                    className="p-3 bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left hover:border-vibrant-teal/50 hover:scale-105 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all duration-300 cursor-pointer group"
+                                >
                                     <span className="group-hover:text-vibrant-teal transition-colors">🌳 "Calculate the green cover percentage"</span>
                                 </div>
                             </div>
@@ -259,23 +265,14 @@ const ChatWindow: React.FC = () => {
                 <div ref={messagesEndRef} />
             </div>
 
-            {/* Loading video overlay (plays once while waiting for API) */}
+            {/* Loading GIF overlay (shows while waiting for API) */}
             {showLoadingVideo && !videoCompleted && (
                 <div className="absolute inset-0 z-40 flex items-center justify-center bg-bg-primary/80 backdrop-blur-sm">
-                    <video
-                        className="w-72 h-72 rounded-xl shadow-2xl"
-                        autoPlay
-                        muted
-                        playsInline
-                        onEnded={() => {
-                            setShowLoadingVideo(false);
-                            setVideoCompleted(true);
-                        }}
-                    >
-                        <source src="/loading.mp4" type="video/mp4" />
-                        <source src="/entry.mp4" type="video/mp4" />
-                        Your browser does not support the video tag.
-                    </video>
+                    <img
+                        src="/loading.gif"
+                        alt="Loading"
+                        className="w-72 h-72 rounded-xl shadow-2xl object-contain"
+                    />
                 </div>
             )}
 
@@ -334,9 +331,12 @@ const ChatWindow: React.FC = () => {
                             type="text"
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
-                            placeholder={isListening ? (isSpeaking ? "Speaking..." : "Listening...") : (uploadedImage ? "Ask about the image..." : "Upload an image first...")}
-                            className="w-full bg-transparent border-none outline-none text-xs md:text-sm text-text-primary placeholder-text-muted px-2 pr-24"
-                            disabled={!isListening && !uploadedImage && displayMessages.length === 0}
+                            placeholder={isListening ? (isSpeaking ? "Speaking..." : "Listening...") : (uploadedImage ? "Ask about the image..." : "Ask me anything...")}
+                            className={cn(
+                                "w-full bg-transparent border-none outline-none text-xs md:text-sm text-text-primary placeholder-text-muted px-2",
+                                isListening ? "pr-24" : "pr-2"
+                            )}
+                            disabled={false}
                         />
 
                         {isListening && (

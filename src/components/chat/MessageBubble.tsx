@@ -57,7 +57,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
                 <div className="w-12 h-12 rounded-full bg-vibrant-teal/10 flex items-center justify-center shrink-0 border-2 border-vibrant-teal/30 shadow-[0_0_20px_rgba(0,229,255,0.4)] animate-bounce">
                     <Image
                         src="/eagleye.png"
-                        alt="EagleYe"
+                        alt="EAGLEYE"
                         width={44}
                         height={44}
                         className="rounded-full animate-pulse drop-shadow-[0_0_10px_rgba(0,229,255,0.6)]"
@@ -92,7 +92,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
                 {isAi ? (
                     <Image
                         src="/eagleye.png"
-                        alt="EagleYe"
+                        alt="EAGLEYE"
                         width={44}
                         height={44}
                         className="rounded-full group-hover:animate-spin drop-shadow-[0_0_10px_rgba(0,229,255,0.6)]"

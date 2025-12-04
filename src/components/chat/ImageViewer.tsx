@@ -1,22 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
 import { clearImage } from '@/lib/features/chat/chatSlice';
+import { useGenerateCaptionMutation } from '@/lib/features/api/apiSlice';
 import { X, Maximize2, MapPin, Sparkles } from 'lucide-react';
-
-// Mock caption generator - returns a descriptive caption for satellite imagery
-const generateMockCaption = (imageName?: string): string => {
-    const captions = [
-        "This satellite image captures a diverse landscape featuring urban development, agricultural lands, and natural water bodies. The visible spectrum reveals detailed surface features with varying vegetation density across the region.",
-        "High-resolution satellite imagery showing a coastal region with distinct land-water boundaries. Notable features include urban infrastructure, forested areas, and sediment patterns along the coastline indicating active erosion and deposition processes.",
-        "Multispectral satellite data reveals a mountainous terrain with varying elevation profiles. The image highlights distinct geological formations, sparse vegetation cover, and seasonal snow patterns across the peaks.",
-        "Urban expansion and agricultural activity are clearly visible in this satellite capture. The image shows a well-defined road network, irrigated farmlands, and the gradual transition from rural to urban land use patterns.",
-        "This satellite observation displays a river basin ecosystem with meandering water channels, floodplains, and riparian vegetation. The spectral signature indicates healthy vegetation growth and active water flow throughout the system.",
-    ];
-
-    // Select a random caption or cycle through them based on image name
-    const index = imageName ? imageName.length % captions.length : Math.floor(Math.random() * captions.length);
-    return captions[index];
-};
 
 const ImageViewer: React.FC = () => {
     const dispatch = useAppDispatch();
@@ -25,35 +11,70 @@ const ImageViewer: React.FC = () => {
     const [displayedCaption, setDisplayedCaption] = useState('');
     const [isTyping, setIsTyping] = useState(false);
     const [fullCaption, setFullCaption] = useState('');
+    const [isGeneratingCaption, setIsGeneratingCaption] = useState(false);
+    const [generateCaption] = useGenerateCaptionMutation();
 
     const imageData = currentSessionId ? sessionImages[currentSessionId] : null;
     const uploadedImage = imageData?.url || null;
     const imageMetadata = imageData?.metadata || null;
 
-    // Typewriter effect for caption
+    // Generate caption from API and animate it
     useEffect(() => {
-        if (uploadedImage && imageMetadata) {
-            const caption = generateMockCaption(imageMetadata.name);
-            setFullCaption(caption);
-            setDisplayedCaption('');
-            setIsTyping(true);
+        const fetchCaption = async () => {
+            if (uploadedImage && imageMetadata && currentSessionId) {
+                setIsGeneratingCaption(true);
+                setDisplayedCaption('');
+                setFullCaption('');
 
-            let currentIndex = 0;
-            const typingSpeed = 30; // milliseconds per character
+                try {
+                    // Prepare FormData
+                    const formData = new FormData();
+                    formData.append('question', 'generate caption');
+                    formData.append('session_id', currentSessionId);
 
-            const typingInterval = setInterval(() => {
-                if (currentIndex < caption.length) {
-                    setDisplayedCaption(caption.substring(0, currentIndex + 1));
-                    currentIndex++;
-                } else {
-                    setIsTyping(false);
-                    clearInterval(typingInterval);
+                    // Convert image URL to blob
+                    const response = await fetch(uploadedImage);
+                    const blob = await response.blob();
+                    formData.append('file', blob, imageMetadata.name || 'image.jpg');
+
+                    // Call API
+                    const result = await generateCaption(formData).unwrap();
+                    const caption = result.outputs?.answer || result.outputs?.caption || '';
+
+                    if (caption) {
+                        setFullCaption(caption);
+                        setIsTyping(true);
+                        setIsGeneratingCaption(false);
+
+                        // Typewriter effect
+                        let currentIndex = 0;
+                        const typingSpeed = 30; // milliseconds per character
+
+                        const typingInterval = setInterval(() => {
+                            if (currentIndex < caption.length) {
+                                setDisplayedCaption(caption.substring(0, currentIndex + 1));
+                                currentIndex++;
+                            } else {
+                                setIsTyping(false);
+                                clearInterval(typingInterval);
+                            }
+                        }, typingSpeed);
+
+                        return () => clearInterval(typingInterval);
+                    } else {
+                        setIsGeneratingCaption(false);
+                    }
+                } catch (error) {
+                    console.error('Failed to generate caption:', error);
+                    setIsGeneratingCaption(false);
+                    setDisplayedCaption('');
+                    setFullCaption('');
                 }
-            }, typingSpeed);
+            }
+        };
 
-            return () => clearInterval(typingInterval);
-        }
-    }, [uploadedImage, imageMetadata]);
+        fetchCaption();
+    }, [uploadedImage, imageMetadata, currentSessionId, generateCaption]);
 
     if (isUploading) {
         return (
@@ -134,25 +155,19 @@ const ImageViewer: React.FC = () => {
                                         : `${((imageMetadata?.size || 0) / 1024 / 1024).toFixed(2)} MB`}
                                 </p>
                             </div>
-                            {imageMetadata?.coordinates && (
-                                <div className="flex items-center gap-1.5 text-vibrant-teal bg-vibrant-teal/10 px-2 py-1 rounded text-[10px] md:text-xs font-mono">
-                                    <MapPin className="w-3 h-3" />
-                                    {imageMetadata.coordinates.lat.toFixed(4)}, {imageMetadata.coordinates.lng.toFixed(4)}
-                                </div>
-                            )}
                         </div>
                     </div>
                 </div>
 
                 {/* Caption Display with Revealing Animation */}
-                {displayedCaption && (
+                {(isGeneratingCaption || displayedCaption) && (
                     <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
                         <div className="relative bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-vibrant-teal/30 rounded-xl p-4 shadow-[0_0_30px_rgba(0,229,255,0.15)] backdrop-blur-sm">
                             {/* Header with icon */}
                             <div className="flex items-center gap-2 mb-3 pb-2 border-b border-vibrant-teal/20">
                                 <Sparkles className="w-4 h-4 text-vibrant-teal animate-pulse" />
                                 <h4 className="text-sm font-semibold text-vibrant-teal">AI-Generated Caption</h4>
-                                {isTyping && (
+                                {(isGeneratingCaption || isTyping) && (
                                     <div className="ml-auto flex gap-1">
                                         <div className="w-1.5 h-1.5 bg-vibrant-teal rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                                         <div className="w-1.5 h-1.5 bg-vibrant-teal rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
@@ -161,13 +176,22 @@ const ImageViewer: React.FC = () => {
                                 )}
                             </div>
 
+                            {/* Loading state */}
+                            {isGeneratingCaption && !displayedCaption && (
+                                <p className="text-xs md:text-sm text-text-muted leading-relaxed italic animate-pulse">
+                                    Analyzing satellite imagery...
+                                </p>
+                            )}
+
                             {/* Caption text with typewriter effect */}
-                            <p className="text-xs md:text-sm text-text-primary leading-relaxed">
-                                {displayedCaption}
-                                {isTyping && (
-                                    <span className="inline-block w-0.5 h-4 ml-1 bg-vibrant-teal animate-pulse align-middle" />
-                                )}
-                            </p>
+                            {displayedCaption && (
+                                <p className="text-xs md:text-sm text-text-primary leading-relaxed">
+                                    {displayedCaption}
+                                    {isTyping && (
+                                        <span className="inline-block w-0.5 h-4 ml-1 bg-vibrant-teal animate-pulse align-middle" />
+                                    )}
+                                </p>
+                            )}
 
                             {/* Progress indicator */}
                             {isTyping && (
@@ -180,7 +204,7 @@ const ImageViewer: React.FC = () => {
                             )}
 
                             {/* Completion badge */}
-                            {!isTyping && displayedCaption.length > 0 && (
+                            {!isTyping && !isGeneratingCaption && displayedCaption.length > 0 && (
                                 <div className="mt-3 flex items-center gap-1.5 text-[10px] text-vibrant-teal/70">
                                     <div className="w-1.5 h-1.5 bg-vibrant-teal rounded-full animate-pulse" />
                                     <span>Analysis complete</span>

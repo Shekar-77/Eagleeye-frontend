@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, User, HelpCircle, PlusCircle, Trash2, Sun, Moon } from 'lucide-react';
+import { Menu, HelpCircle, PlusCircle, Trash2, Sun, Moon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { createSession, clearChat } from '@/lib/features/chat/chatSlice';
 import { cn } from '@/lib/utils';
 import ConfirmationModal from '../ui/ConfirmationModal';
 import Image from 'next/image';
+import Link from 'next/link';
 
 interface HeaderProps {
     toggleSidebar: () => void;
     toggleRightSidebar: () => void;
+    isSidebarOpen: boolean;
 }
 
-const Header: React.FC<HeaderProps> = ({ toggleSidebar, toggleRightSidebar }) => {
+const Header: React.FC<HeaderProps> = ({ toggleSidebar, toggleRightSidebar, isSidebarOpen }) => {
     const dispatch = useAppDispatch();
     const { currentSessionId, messages } = useAppSelector((state) => state.chat);
     const [isClearModalOpen, setIsClearModalOpen] = useState(false);
@@ -68,34 +70,37 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, toggleRightSidebar }) =>
                 <div className="flex items-center gap-4">
                     <button
                         onClick={toggleSidebar}
-                        className="lg:hidden p-2 hover:bg-bg-tertiary rounded-lg transition-all hover:scale-110 active:scale-95"
+                        className={cn(
+                            "p-2 hover:bg-bg-tertiary rounded-lg transition-all hover:scale-110 active:scale-95",
+                            isSidebarOpen ? "lg:hidden" : ""
+                        )}
                     >
                         <Menu className="w-6 h-6 text-text-primary hover:text-vibrant-teal transition-colors" />
                     </button>
 
-                    <div className="flex items-center gap-3">
+                    <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                         <div className="w-10 h-10 bg-gradient-to-br from-vibrant-teal to-electric-blue rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(0,229,255,0.5)] hover:scale-110 hover:rotate-12 transition-all duration-300 cursor-pointer animate-bounce-subtle p-1">
                             <Image
                                 src="/eagleye.png"
-                                alt="Eagleye"
+                                alt="EAGLEYE"
                                 width={36}
                                 height={36}
                                 className="rounded-full"
                             />
                         </div>
                         <h1 className="text-base md:text-xl font-bold font-heading tracking-tight text-text-primary truncate">
-                            Eagle<span className="lowercase">y</span>e <span className="text-vibrant-teal font-light hidden sm:inline animate-pulse">✨ Image Chat</span>
+                            EAGL<span className="text-vibrant-teal">EYE</span> <span className="text-vibrant-teal font-light hidden sm:inline animate-pulse">✨ Image Chat</span>
                         </h1>
-                    </div>
+                    </Link>
                 </div>
 
                 <div className="flex items-center gap-2 lg:gap-4">
                     <button
                         onClick={handleNewChat}
-                        className="hidden md:flex items-center gap-2 bg-gradient-to-r from-vibrant-teal to-teal-400 hover:from-teal-400 hover:to-vibrant-teal text-deep-space-blue px-4 py-2 rounded-full font-bold transition-all shadow-lg shadow-vibrant-teal/30 hover:shadow-vibrant-teal/50 hover:scale-110 hover:-translate-y-1 active:scale-95"
+                        className="hidden md:flex items-center gap-2 bg-gradient-to-r from-vibrant-teal to-teal-400 hover:from-teal-400 hover:to-vibrant-teal text-deep-space-blue px-4 py-2 rounded-full font-bold transition-all shadow-lg shadow-vibrant-teal/30 hover:shadow-vibrant-teal/50 hover:scale-110 hover:-translate-y-1 active:scale-95 cursor-pointer"
                     >
                         <PlusCircle className="w-4 h-4 group-hover:rotate-90 transition-transform" />
-                        <span>🎉 New Chat</span>
+                        <span>New Chat</span>
                     </button>
 
                     <button
@@ -104,12 +109,12 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, toggleRightSidebar }) =>
                         className={cn(
                             "hidden md:flex items-center gap-2 px-4 py-2 rounded-full font-bold transition-all",
                             hasContent
-                                ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-500 text-white hover:scale-110 hover:-translate-y-1 hover:shadow-lg hover:shadow-red-500/50 active:scale-95"
+                                ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-500 text-white hover:scale-110 hover:-translate-y-1 hover:shadow-lg hover:shadow-red-500/50 active:scale-95 cursor-pointer"
                                 : "bg-bg-tertiary text-text-muted cursor-not-allowed opacity-50"
                         )}
                     >
                         <Trash2 className="w-4 h-4 hover:animate-wiggle" />
-                        <span>🗑️ Clear Chat</span>
+                        <span>Clear Chat</span>
                     </button>
 
                     <div className="flex items-center gap-1 border-l border-border-base pl-2 lg:pl-4">
@@ -126,12 +131,9 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar, toggleRightSidebar }) =>
                             {isLightMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                         </button>
 
-                        <button className="p-2 hover:bg-bg-tertiary rounded-lg transition-all text-text-secondary hover:text-vibrant-teal hover:scale-110 active:scale-95" title="Help">
+                        <Link href="/#faq" className="p-2 hover:bg-bg-tertiary rounded-lg transition-all text-text-secondary hover:text-vibrant-teal hover:scale-110 active:scale-95 cursor-pointer" title="FAQ">
                             <HelpCircle className="w-5 h-5 hover:animate-spin" style={{ animationDuration: '2s' }} />
-                        </button>
-                        <button className="p-2 hover:bg-bg-tertiary rounded-lg transition-all text-text-secondary hover:text-vibrant-teal hover:scale-110 active:scale-95" title="Profile">
-                            <User className="w-5 h-5 hover:animate-bounce" />
-                        </button>
+                        </Link>
                     </div>
                 </div>
             </header>

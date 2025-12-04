@@ -30,7 +30,7 @@ const Menu = ({ className, property1 = "Feature" }) => {
 export default function Header() {
     return (
         <div className="bg-transparent backdrop-blur-sm flex items-center justify-between px-20 py-7 relative w-full border-b border-[#22c55e]/20 z-20">
-            <div className="flex gap-6 items-center">
+            <Link href="/" className="flex gap-6 items-center hover:opacity-80 transition-opacity">
                 <div className="h-10 w-16 relative animate-pulse">
                     <svg viewBox="0 0 66 41" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="33" cy="20.5" r="18" fill="#22c55e" opacity="0.2" />
@@ -42,7 +42,7 @@ export default function Header() {
                     <span className="font-bold">EAGL</span>
                     <span className="bg-linear-to-r from-[#22c55e] to-[#10b981] bg-clip-text text-transparent font-bold italic">EYE</span>
                 </p>
-            </div>
+            </Link>
 
             <Menu
                 className="flex gap-12 items-center justify-center px-8 py-4 rounded-full text-lg cursor-pointer"

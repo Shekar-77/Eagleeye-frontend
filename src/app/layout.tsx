@@ -27,8 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${roboto.variable} ${jetbrainsMono.variable} font-sans antialiased bg-bg-primary text-text-primary`}>
+    <html lang="en" className="no-scrollbar">
+      <body className={`${inter.variable} ${roboto.variable} ${jetbrainsMono.variable} font-sans antialiased bg-bg-primary text-text-primary no-scrollbar`}>
         <StoreProvider>
           <SessionInitializer />
           <ParticleBackground />

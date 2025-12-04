@@ -31,7 +31,7 @@ function HomeContent() {
       const params = new URLSearchParams(searchParams.toString());
       if (params.get('session_id') !== currentSessionId) {
         params.set('session_id', currentSessionId);
-        router.replace(`/?${params.toString()}`);
+        router.replace(`/chat?${params.toString()}`);
       }
     }
   }, [currentSessionId, router, searchParams]);
@@ -78,6 +78,7 @@ function HomeContent() {
       <Header
         toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         toggleRightSidebar={() => setIsRightSidebarOpen(!isRightSidebarOpen)}
+        isSidebarOpen={isSidebarOpen}
       />
 
       {/* Floating Action Button for Mobile Right Sidebar */}
@@ -96,7 +97,10 @@ function HomeContent() {
         <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
         <RightSidebar isOpen={isRightSidebarOpen} onClose={() => setIsRightSidebarOpen(false)} />
 
-        <main className="flex-1 flex flex-col lg:flex-row min-w-0 overflow-hidden relative">
+        <main className={cn(
+          "flex-1 flex flex-col lg:flex-row min-w-0 overflow-hidden relative transition-all duration-300",
+          isSidebarOpen ? "lg:ml-64" : "lg:ml-0"
+        )}>
           {/* Left Pane: Image Area - Hidden on mobile, visible on desktop */}
           <div className="hidden lg:flex flex-1 flex-col border-r border-border-base relative bg-bg-secondary">
             <div className="flex-1 p-6 overflow-hidden relative flex items-center justify-center">

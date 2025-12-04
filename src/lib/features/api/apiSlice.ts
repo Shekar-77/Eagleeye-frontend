@@ -7,11 +7,24 @@ export interface EvalResponse {
     outputs: Record<string, any>;
 }
 
+export interface CaptionResponse {
+    caption: string;
+}
+
 export const apiSlice = createApi({
     reducerPath: 'api',
-    baseQuery: fetchBaseQuery({ baseUrl: 'http://172.29.25.117:8000' }),
+    baseQuery: fetchBaseQuery({
+        baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000',
+    }),
     endpoints: (builder) => ({
         sendMessage: builder.mutation<EvalResponse, FormData>({
+            query: (body) => ({
+                url: '/geoNLI/agent',
+                method: 'POST',
+                body,
+            }),
+        }),
+        generateCaption: builder.mutation<CaptionResponse, FormData>({
             query: (body) => ({
                 url: '/geoNLI/agent',
                 method: 'POST',
@@ -21,4 +34,4 @@ export const apiSlice = createApi({
     }),
 });
 
-export const { useSendMessageMutation } = apiSlice;
+export const { useSendMessageMutation, useGenerateCaptionMutation } = apiSlice;

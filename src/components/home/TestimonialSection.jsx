@@ -51,16 +51,11 @@ export default function TestimonialSection() {
                 <div className="absolute inset-0 bg-linear-to-br from-[#22c55e] to-[#10b981] rounded-3xl opacity-20 blur-3xl" />
                 <div className="relative bg-linear-to-br from-[#34d399] to-[#22c55e] rounded-3xl w-full h-full flex items-center justify-center shadow-2xl overflow-hidden">
                     {isClient ? (
-                        <video
+                        <img
+                            src="/entry.gif"
+                            alt="EAGLEYE Mascot"
                             className="w-full h-full object-cover rounded-3xl"
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            key="mascot-video"
-                        >
-                            <source src="/entry.mp4" type="video/mp4" />
-                        </video>
+                        />
                     ) : (
                         <div className="w-full h-full bg-[#22c55e]/20 rounded-3xl flex items-center justify-center">
                             <div className="w-32 h-32 border-4 border-[#22c55e] border-t-transparent rounded-full animate-spin" />

@@ -226,4 +226,26 @@ The application is deployed and accessible at:
 
 🔗 **[https://isro-frontend-one.vercel.app/](https://isro-frontend-one.vercel.app/)**
 
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+This project uses the following open-source libraries and frameworks:
+
+- [Next.js](https://github.com/vercel/next.js) - React framework by Vercel
+- [React](https://github.com/facebook/react) - JavaScript library for building user interfaces
+- [Redux Toolkit](https://github.com/reduxjs/redux-toolkit) - Official Redux toolset
+- [React Redux](https://github.com/reduxjs/react-redux) - Official React bindings for Redux
+- [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) - Utility-first CSS framework
+- [TypeScript](https://github.com/microsoft/TypeScript) - Typed JavaScript at Any Scale
+- [Lucide React](https://github.com/lucide-icons/lucide) - Beautiful & consistent icon toolkit
+- [TSParticles](https://github.com/tsparticles/tsparticles) - Lightweight particles engine
+- [clsx](https://github.com/lukeed/clsx) - Tiny utility for constructing className strings
+- [tailwind-merge](https://github.com/dcastil/tailwind-merge) - Merge Tailwind CSS classes
+- [uuid](https://github.com/uuidjs/uuid) - RFC4122 UUID generator
+- [ESLint](https://github.com/eslint/eslint) - Pluggable JavaScript linter
+
+All copyrights and licenses of these dependencies are retained by their respective owners.
 
