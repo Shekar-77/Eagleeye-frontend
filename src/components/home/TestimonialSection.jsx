@@ -13,10 +13,10 @@ export default function TestimonialSection() {
             <div className="flex flex-col gap-6 max-w-xl animate-[slideInLeft_0.8s_ease-out_0.2s_both]">
                 <div className="flex flex-col gap-6">
                     <h2 className="bg-linear-to-r from-white to-white/50 bg-clip-text text-transparent font-bold text-4xl leading-tight">
-                        Advanced Geospatial AI Agent
+                        Introducing EAGLEYE
                     </h2>
                     <p className="text-[#77798f] text-lg leading-relaxed">
-                        ISRO GeoNLI is a cutting-edge AI agent specifically designed for satellite imagery analysis. It combines state-of-the-art computer vision models to provide three core capabilities:
+                        EAGLEYE is a cutting-edge AI agent specifically designed for satellite imagery analysis. It combines state-of-the-art computer vision models to provide three core capabilities:
                     </p>
 
                     <div className="space-y-3">

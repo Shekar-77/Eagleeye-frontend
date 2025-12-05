@@ -64,7 +64,7 @@ export default function FAQSection() {
     return (
         <div id="faq" className="flex flex-col gap-12 items-center py-16 scroll-mt-20">
             <h3 className="bg-linear-to-r from-white to-white/50 bg-clip-text text-transparent font-bold text-6xl animate-[fadeIn_0.6s_ease-out]">
-                Frequently Answered Questions
+                Frequently Asked Questions
             </h3>
 
             <div className="w-full max-w-[1200px] flex flex-col gap-3">

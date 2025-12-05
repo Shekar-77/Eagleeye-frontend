@@ -1,4 +1,4 @@
-# ISRO Frontend
+# EaglEye Frontend
 
 A modern Next.js application with Redux state management, featuring a chat interface with image upload capabilities, particle animations, and a comprehensive dashboard.
 
@@ -224,11 +224,8 @@ npm run lint
 
 The application is deployed and accessible at:
 
-🔗 **[https://isro-frontend-one.vercel.app/](https://isro-frontend-one.vercel.app/)**
+🔗 **[https://isro-frontend-one.vercel.app/](https://isro-frontend-eta.vercel.app/)**
 
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🙏 Acknowledgments
 

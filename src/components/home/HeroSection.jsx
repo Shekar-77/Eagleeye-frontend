@@ -21,7 +21,7 @@ export default function HeroSection() {
                         </svg>
                     </div>
                     <h3 className="bg-linear-to-r from-[#22c55e] to-[#10b981] bg-clip-text text-transparent font-bold text-xl tracking-[6px] uppercase">
-                        Welcome to ISRO GeoNLI
+                        Welcome to EAGLEYE
                     </h3>
                 </div>
 
