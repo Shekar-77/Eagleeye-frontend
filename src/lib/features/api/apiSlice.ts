@@ -1,9 +1,9 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 export interface EvalResponse {
-    request_id: string;
-    status: string;
-    duration_seconds: number;
+    request_id?: string;
+    status?: string;
+    duration_seconds?: number;
     outputs: Record<string, any>;
 }
 
