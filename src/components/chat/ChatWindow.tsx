@@ -8,10 +8,12 @@ import { v4 as uuidv4 } from 'uuid';
 import MessageBubble from './MessageBubble';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { current } from '@reduxjs/toolkit';
 
 const ChatWindow: React.FC = () => {
     const dispatch = useAppDispatch();
-    const { currentSessionId, messages, sessionImages } = useAppSelector((state) => state.chat);
+    let { currentSessionId, messages, sessionImages } = useAppSelector((state) => state.chat);
+    if (!currentSessionId) currentSessionId = "1";
     const [inputValue, setInputValue] = useState('');
     const [isListening, setIsListening] = useState(false);
     const [isSpeaking, setIsSpeaking] = useState(false);
@@ -20,6 +22,8 @@ const ChatWindow: React.FC = () => {
     const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const [showLoadingVideo, setShowLoadingVideo] = useState(false);
     const [videoCompleted, setVideoCompleted] = useState(false);
+    const [awaitingSpatialResolution, setAwaitingSpatialResolution] = useState(false);
+    const [pendingQuery, setPendingQuery] = useState<string>('');
 
     const [sendMessage, { isLoading: isApiLoading }] = useSendMessageMutation();
 
@@ -46,7 +50,7 @@ const ChatWindow: React.FC = () => {
         }
     }, [isApiLoading]);
 
-    const handleSendMessage = async (e?: React.FormEvent) => {
+    const handleSendMessage = async (e?: React.FormEvent, spatialResolution?: string) => {
         e?.preventDefault();
         if (!inputValue.trim() || !currentSessionId) return;
 
@@ -58,6 +62,7 @@ const ChatWindow: React.FC = () => {
         };
 
         dispatch(addMessage({ sessionId: currentSessionId, message: userMsg }));
+        const currentInput = inputValue;
         setInputValue('');
 
         const aiLoadingMsg: Message = {
@@ -71,8 +76,16 @@ const ChatWindow: React.FC = () => {
 
         try {
             const formData = new FormData();
-            formData.append('question', userMsg.content);
-            formData.append('session_id', currentSessionId); // Add session_id
+
+            // If we're awaiting spatial resolution, use the pending query
+            const questionToSend = awaitingSpatialResolution && pendingQuery ? pendingQuery : currentInput;
+            formData.append('question', questionToSend);
+            formData.append('session_id', currentSessionId);
+
+            // Add spatial resolution if provided
+            if (spatialResolution) {
+                formData.append('spatial_resolution', spatialResolution);
+            }
 
             if (uploadedImage) {
                 const response = await fetch(uploadedImage);
@@ -87,18 +100,47 @@ const ChatWindow: React.FC = () => {
             const coordinates = response.outputs?.coordinates;
             const boxes = response.outputs?.boxes;
 
-            const aiResponse: Message = {
-                id: uuidv4(),
-                role: 'ai',
-                content: typeof aiContent === 'string' ? aiContent : JSON.stringify(aiContent),
-                timestamp: Date.now(),
-                intent: intent,
-                coordinates: coordinates,
-                boxes: boxes,
-                imageUrl: uploadedImage || undefined,
-            };
+            // Check if intent is 2 and response asks for spatial resolution
+            const needsSpatialResolution = intent === 2 &&
+                (aiContent.toLowerCase().includes('provide spatial resolution') ||
+                    aiContent.toLowerCase().includes('spatial resolution'));
 
-            dispatch(addMessage({ sessionId: currentSessionId, message: aiResponse }));
+            if (needsSpatialResolution && !spatialResolution) {
+                // Ask user for spatial resolution
+                const aiResponse: Message = {
+                    id: uuidv4(),
+                    role: 'ai',
+                    content: aiContent,
+                    timestamp: Date.now(),
+                    intent: intent,
+                    coordinates: coordinates,
+                    boxes: boxes,
+                    imageUrl: uploadedImage || undefined,
+                };
+                dispatch(addMessage({ sessionId: currentSessionId, message: aiResponse }));
+
+                // Set state to await spatial resolution
+                setAwaitingSpatialResolution(true);
+                setPendingQuery(questionToSend);
+            } else {
+                // Normal response flow
+                const aiResponse: Message = {
+                    id: uuidv4(),
+                    role: 'ai',
+                    content: typeof aiContent === 'string' ? aiContent : JSON.stringify(aiContent),
+                    timestamp: Date.now(),
+                    intent: intent,
+                    coordinates: coordinates,
+                    boxes: boxes,
+                    imageUrl: uploadedImage || undefined,
+                };
+
+                dispatch(addMessage({ sessionId: currentSessionId, message: aiResponse }));
+
+                // Reset spatial resolution state
+                setAwaitingSpatialResolution(false);
+                setPendingQuery('');
+            }
         } catch (error: any) {
             console.error("Failed to send message:", error);
             console.error("Error details:", {
@@ -116,6 +158,10 @@ const ChatWindow: React.FC = () => {
                 timestamp: Date.now(),
             };
             dispatch(addMessage({ sessionId: currentSessionId, message: errorMsg }));
+
+            // Reset spatial resolution state on error
+            setAwaitingSpatialResolution(false);
+            setPendingQuery('');
         }
     };
 
@@ -309,10 +355,18 @@ const ChatWindow: React.FC = () => {
                 )}
 
                 <form
-                    onSubmit={handleSendMessage}
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        if (awaitingSpatialResolution) {
+                            handleSendMessage(e, inputValue);
+                        } else {
+                            handleSendMessage(e);
+                        }
+                    }}
                     className={cn(
                         "relative flex items-center gap-2 bg-bg-tertiary border rounded-2xl p-2 backdrop-blur-md transition-all shadow-lg z-20",
-                        isListening ? "border-vibrant-teal/50 bg-bg-secondary" : "border-border-base focus-within:bg-bg-secondary focus-within:border-border-base"
+                        isListening ? "border-vibrant-teal/50 bg-bg-secondary" : "border-border-base focus-within:bg-bg-secondary focus-within:border-border-base",
+                        awaitingSpatialResolution && "border-electric-blue/50 ring-2 ring-electric-blue/30"
                     )}
                 >
                     <button
@@ -320,8 +374,10 @@ const ChatWindow: React.FC = () => {
                         onClick={toggleSpeech}
                         className={cn(
                             "p-3 rounded-xl transition-all relative overflow-hidden",
-                            isListening ? "text-white bg-red-500/80 hover:bg-red-600" : "hover:bg-bg-tertiary text-text-muted hover:text-text-primary"
+                            isListening ? "text-white bg-red-500/80 hover:bg-red-600" : "hover:bg-bg-tertiary text-text-muted hover:text-text-primary",
+                            awaitingSpatialResolution && "opacity-50 cursor-not-allowed"
                         )}
+                        disabled={awaitingSpatialResolution}
                     >
                         {isListening ? (
                             <div className="relative z-10 flex items-center justify-center">
@@ -338,7 +394,13 @@ const ChatWindow: React.FC = () => {
                             type="text"
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
-                            placeholder={isListening ? (isSpeaking ? "Speaking..." : "Listening...") : (uploadedImage ? "Ask about the image..." : "Ask me anything...")}
+                            placeholder={
+                                awaitingSpatialResolution
+                                    ? "Enter spatial resolution (e.g., 10m, 30m)..."
+                                    : isListening
+                                        ? (isSpeaking ? "Speaking..." : "Listening...")
+                                        : (uploadedImage ? "Ask about the image..." : "Ask me anything...")
+                            }
                             className={cn(
                                 "w-full bg-transparent border-none outline-none text-xs md:text-sm text-text-primary placeholder-text-muted px-2",
                                 isListening ? "pr-24" : "pr-2"
