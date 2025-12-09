@@ -19,14 +19,14 @@ export const apiSlice = createApi({
     endpoints: (builder) => ({
         sendMessage: builder.mutation<EvalResponse, FormData>({
             query: (body) => ({
-                url: '/geoNLI/agent',
+                url: '/geoNLI/backend',
                 method: 'POST',
                 body,
             }),
         }),
         generateCaption: builder.mutation<CaptionResponse, FormData>({
             query: (body) => ({
-                url: '/geoNLI/agent',
+                url: '/geoNLI/backend',
                 method: 'POST',
                 body,
             }),
