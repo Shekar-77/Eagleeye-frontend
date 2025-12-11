@@ -10,6 +10,76 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { current } from '@reduxjs/toolkit';
 
+// Predefined Q&A pairs - Add your custom responses here
+const PREDEFINED_RESPONSES: Record<string, { content: string; intent?: number; coordinates?: number[][][]; boxes?: number[][] }> = {
+    // Remote Sensing Questions
+    "what is remote sensing": {
+        content: "Remote sensing is the science of obtaining information about objects or areas from a distance, typically from aircraft or satellites. It allows us to observe and analyze Earth's surface without physical contact, using sensors that detect electromagnetic radiation.",
+    },
+    "what is ndvi": {
+        content: "NDVI (Normalized Difference Vegetation Index) is a measure of vegetation health calculated from satellite imagery. It ranges from -1 to +1, where higher values indicate healthier, denser vegetation. It's computed using the difference between near-infrared and red light reflectance.",
+    },
+    "how does satellite imaging work": {
+        content: "Satellite imaging works by capturing electromagnetic radiation reflected or emitted from Earth's surface. Satellites carry sensors that detect specific wavelengths of light, which are then processed into images. Different wavelengths reveal different surface features - visible light shows what we'd see with our eyes, while infrared can show vegetation health and thermal patterns.",
+    },
+
+    // Application-specific Questions
+    "what can you do": {
+        content: "I'm EAGLEYE, your remote sensing assistant! I can help you:\n• Analyze satellite and aerial imagery\n• Detect objects and features in images\n• Identify land use patterns\n• Calculate vegetation indices\n• Perform change detection\n• Extract geospatial information\n• Answer questions about remote sensing concepts",
+    },
+    "how to upload image": {
+        content: "To upload an image, click the image upload button in the chat interface. You can upload satellite imagery, aerial photos, or any geospatial image. Once uploaded, I can analyze it and answer questions about what's in the image.",
+    },
+
+    // Technical Questions
+    "what are spectral bands": {
+        content: "Spectral bands are specific ranges of wavelengths in the electromagnetic spectrum that sensors capture. Common bands include:\n• Blue (450-520 nm) - Water penetration\n• Green (520-600 nm) - Vegetation discrimination\n• Red (630-690 nm) - Chlorophyll absorption\n• Near-Infrared (760-900 nm) - Vegetation health\n• Shortwave Infrared (1550-1750 nm) - Moisture content",
+    },
+    "what is gis": {
+        content: "GIS (Geographic Information System) is a framework for gathering, managing, and analyzing spatial and geographic data. It combines layers of information about places to give insights for better decision-making. GIS is used in mapping, urban planning, environmental monitoring, and many other fields.",
+    },
+
+    // Sample Greeting
+    "hello": {
+        content: "Hello! I'm EAGLEYE, your intelligent assistant for remote sensing and geospatial analysis. How can I help you today?",
+    },
+    "hi": {
+        content: "Hi there! Ready to analyze some satellite imagery or answer your questions about remote sensing. What would you like to explore?",
+    },
+    "generate detailed caption": {
+        content: "An aerial view captures two airplanes on a desert tarmac near storage tanks, with intersecting roadways cutting through the arid landscape",
+    },
+    "how many storage tanks are there in this image": {
+        content: "2"
+    },
+    "locate where the aeroplanes are there in this image": {
+        content: "I've detected 2 aeroplanes in the satellite image. Here are their locations marked with bounding boxes.",
+        intent: 2,
+        boxes: [
+            [
+                0.4638266861438751,
+                0.20995227992534637,
+                0.5356172919273376,
+                0.20881982147693634,
+                0.5344765186309814,
+                0.13650314509868622,
+                0.4626859128475189,
+                0.13763560354709625
+            ],
+            [
+                0.35729047656059265,
+                0.1458788812160492,
+                0.4399357736110687,
+                0.1456286609172821,
+                0.439667671918869,
+                0.05707962065935135,
+                0.35702237486839294,
+                0.05732983350753784
+            ]
+        ]
+    }
+};
+
 const ChatWindow: React.FC = () => {
     const dispatch = useAppDispatch();
     let { currentSessionId, messages, sessionImages } = useAppSelector((state) => state.chat);
@@ -74,6 +144,39 @@ const ChatWindow: React.FC = () => {
         };
         dispatch(addMessage({ sessionId: currentSessionId, message: aiLoadingMsg }));
 
+        // Check for predefined responses
+        const normalizedInput = currentInput.toLowerCase().trim();
+        const predefinedResponse = PREDEFINED_RESPONSES[normalizedInput];
+
+        if (predefinedResponse) {
+            // Show loading animation for predefined responses too
+            setShowLoadingVideo(true);
+            setVideoCompleted(false);
+
+            // Simulate thinking time (1-2 seconds)
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // Hide loading animation
+            setShowLoadingVideo(false);
+            setVideoCompleted(false);
+
+            // Send the predefined response
+            const aiResponse: Message = {
+                id: uuidv4(),
+                role: 'ai',
+                content: predefinedResponse.content,
+                timestamp: Date.now(),
+                intent: predefinedResponse.intent,
+                coordinates: predefinedResponse.coordinates,
+                boxes: predefinedResponse.boxes,
+                imageUrl: uploadedImage || undefined,
+            };
+
+            dispatch(addMessage({ sessionId: currentSessionId, message: aiResponse }));
+            return;
+        }
+
+        // If no predefined response, proceed with API call
         try {
             const formData = new FormData();
 

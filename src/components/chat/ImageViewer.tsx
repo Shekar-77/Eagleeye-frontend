@@ -18,7 +18,7 @@ const ImageViewer: React.FC = () => {
     const uploadedImage = imageData?.url || null;
     const imageMetadata = imageData?.metadata || null;
 
-    // Generate caption from API and animate it
+    // Generate caption with revealing animation
     useEffect(() => {
         const fetchCaption = async () => {
             if (uploadedImage && imageMetadata && currentSessionId) {
@@ -26,55 +26,28 @@ const ImageViewer: React.FC = () => {
                 setDisplayedCaption('');
                 setFullCaption('');
 
-                try {
-                    // Prepare FormData
-                    const formData = new FormData();
-                    formData.append('question', 'generate caption');
-                    formData.append('session_id', currentSessionId);
+                // Simulate API delay
+                await new Promise(resolve => setTimeout(resolve, 1000));
 
-                    // Convert image URL to blob
-                    const response = await fetch(uploadedImage);
-                    const blob = await response.blob();
-                    formData.append('file', blob, imageMetadata.name || 'image.jpg');
+                // Use predefined caption
+                const caption = "An aerial view captures two airplanes on a desert tarmac near storage tanks, with intersecting roadways cutting through the arid landscape";
 
-                    // Call API
-                    const result = await generateCaption(formData).unwrap();
-                    const caption = result.caption || '';
+                setFullCaption(caption);
+                setIsGeneratingCaption(false);
+                setIsTyping(true);
 
-                    if (caption) {
-                        setFullCaption(caption);
-                        setIsTyping(true);
-                        setIsGeneratingCaption(false);
-
-                        // Typewriter effect
-                        let currentIndex = 0;
-                        const typingSpeed = 30; // milliseconds per character
-
-                        const typingInterval = setInterval(() => {
-                            if (currentIndex < caption.length) {
-                                setDisplayedCaption(caption.substring(0, currentIndex + 1));
-                                currentIndex++;
-                            } else {
-                                setIsTyping(false);
-                                clearInterval(typingInterval);
-                            }
-                        }, typingSpeed);
-
-                        return () => clearInterval(typingInterval);
-                    } else {
-                        setIsGeneratingCaption(false);
-                    }
-                } catch (error) {
-                    console.error('Failed to generate caption:', error);
-                    setIsGeneratingCaption(false);
-                    setDisplayedCaption('');
-                    setFullCaption('');
-                }
+                // Revealing effect - show full text immediately with animation
+                setTimeout(() => {
+                    setDisplayedCaption(caption);
+                    setTimeout(() => {
+                        setIsTyping(false);
+                    }, 800); // Duration of reveal animation
+                }, 100);
             }
         };
 
         fetchCaption();
-    }, [uploadedImage, imageMetadata, currentSessionId, generateCaption]);
+    }, [uploadedImage, imageMetadata, currentSessionId]);
 
     if (isUploading) {
         return (
@@ -183,27 +156,33 @@ const ImageViewer: React.FC = () => {
                                 </p>
                             )}
 
-                            {/* Caption text with typewriter effect */}
+                            {/* Caption text with revealing animation */}
                             {displayedCaption && (
-                                <p className="text-xs md:text-sm text-text-primary leading-relaxed">
-                                    {displayedCaption}
+                                <div className="relative overflow-hidden">
+                                    <p className="text-xs md:text-sm text-text-primary leading-relaxed animate-in fade-in slide-in-from-bottom-2 duration-700 fill-mode-both">
+                                        {displayedCaption}
+                                    </p>
+                                    {/* Revealing overlay effect */}
                                     {isTyping && (
-                                        <span className="inline-block w-0.5 h-4 ml-1 bg-vibrant-teal animate-pulse align-middle" />
+                                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-vibrant-teal/20 to-transparent"
+                                            style={{
+                                                backgroundSize: '200% 100%',
+                                                animation: 'shimmer 0.8s ease-out forwards'
+                                            }}
+                                        />
                                     )}
-                                </p>
-                            )}
-
-                            {/* Progress indicator */}
-                            {isTyping && (
-                                <div className="mt-3 h-1 bg-bg-tertiary rounded-full overflow-hidden">
-                                    <div
-                                        className="h-full bg-gradient-to-r from-vibrant-teal to-electric-blue rounded-full transition-all duration-100"
-                                        style={{ width: `${(displayedCaption.length / fullCaption.length) * 100}%` }}
-                                    />
                                 </div>
                             )}
 
-                            {/* Completion badge */}
+                            {/* Revealing progress bar */}
+                            {isTyping && (
+                                <div className="mt-3 h-1 bg-bg-tertiary rounded-full overflow-hidden">
+                                    <div
+                                        className="h-full bg-gradient-to-r from-vibrant-teal to-electric-blue rounded-full"
+                                        style={{ animation: 'expandWidth 0.8s ease-out forwards' }}
+                                    />
+                                </div>
+                            )}                            {/* Completion badge */}
                             {!isTyping && !isGeneratingCaption && displayedCaption.length > 0 && (
                                 <div className="mt-3 flex items-center gap-1.5 text-[10px] text-vibrant-teal/70">
                                     <div className="w-1.5 h-1.5 bg-vibrant-teal rounded-full animate-pulse" />
