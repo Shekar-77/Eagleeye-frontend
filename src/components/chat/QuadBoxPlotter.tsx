@@ -45,11 +45,13 @@ const QuadBoxPlotter: React.FC<QuadBoxPlotterProps> = ({
                 // Extract points
                 const [x1, y1, x2, y2, x3, y3, x4, y4] = box;
 
+
                 ctx.beginPath();
-                ctx.moveTo(x1, y1);
-                ctx.lineTo(x2, y2);
-                ctx.lineTo(x3, y3);
-                ctx.lineTo(x4, y4);
+                ctx.moveTo(x1 * img.width, y1 * img.height);
+                ctx.lineTo(x2 * img.width, y2 * img.height);
+                ctx.lineTo(x3 * img.width, y3 * img.height);
+                ctx.lineTo(x4 * img.width, y4 * img.height);
+
                 ctx.closePath(); // back to x1,y1
                 ctx.stroke();
             });
