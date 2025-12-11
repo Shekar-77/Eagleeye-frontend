@@ -154,7 +154,7 @@ const ChatWindow: React.FC = () => {
             setVideoCompleted(false);
 
             // Simulate thinking time (1-2 seconds)
-            await new Promise(resolve => setTimeout(resolve, 1500));
+            await new Promise(resolve => setTimeout(resolve, 5000));
 
             // Hide loading animation
             setShowLoadingVideo(false);

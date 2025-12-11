@@ -29,7 +29,7 @@ const ImageViewer: React.FC = () => {
                 setVisibleWords(0);
 
                 // Simulate API delay
-                await new Promise(resolve => setTimeout(resolve, 1000));
+                await new Promise(resolve => setTimeout(resolve, 7000));
 
                 // Use predefined caption
                 const caption = "An aerial view captures two airplanes on a desert tarmac near storage tanks, with intersecting roadways cutting through the arid landscape";
@@ -51,7 +51,7 @@ const ImageViewer: React.FC = () => {
                         clearInterval(revealInterval);
                         setTimeout(() => {
                             setIsTyping(false);
-                        }, 300);
+                        }, 5000);
                     }
                 }, 80); // 80ms per word for smooth reveal
 
