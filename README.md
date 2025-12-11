@@ -224,7 +224,7 @@ npm run lint
 
 The application is deployed and accessible at:
 
-🔗 **[https://isro-frontend-one.vercel.app/](https://isro-frontend-eta.vercel.app/)**
+🔗 **[https://isro-frontend-eta.vercel.app/](https://isro-frontend-eta.vercel.app/)**
 
 
 ## 🙏 Acknowledgments
