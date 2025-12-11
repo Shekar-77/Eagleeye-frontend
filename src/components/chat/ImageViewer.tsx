@@ -28,34 +28,52 @@ const ImageViewer: React.FC = () => {
                 setFullCaption('');
                 setVisibleWords(0);
 
-                // Simulate API delay
-                await new Promise(resolve => setTimeout(resolve, 7000));
+                try {
+                    const formData = new FormData();
 
-                // Use predefined caption
-                const caption = "An aerial view captures two airplanes on a desert tarmac near storage tanks, with intersecting roadways cutting through the arid landscape";
-
-                setFullCaption(caption);
-                setDisplayedCaption(caption);
-                setIsGeneratingCaption(false);
-                setIsTyping(true);
-
-                // Word-by-word revealing animation
-                const words = caption.split(' ');
-                let wordIndex = 0;
-
-                const revealInterval = setInterval(() => {
-                    if (wordIndex < words.length) {
-                        setVisibleWords(wordIndex + 1);
-                        wordIndex++;
+                    // If the uploaded image is a data URL (base64), convert to Blob/File
+                    if (typeof uploadedImage === 'string' && uploadedImage.startsWith('data:')) {
+                        const res = await fetch(uploadedImage);
+                        const blob = await res.blob();
+                        const file = new File([blob], imageMetadata.name || 'image.jpg', { type: blob.type || imageMetadata.type || 'image/jpeg' });
+                        formData.append('image', file);
                     } else {
-                        clearInterval(revealInterval);
-                        setTimeout(() => {
-                            setIsTyping(false);
-                        }, 5000);
+                        // For remote URLs, send the image URL field instead
+                        formData.append('image_url', String(uploadedImage));
                     }
-                }, 80); // 80ms per word for smooth reveal
 
-                return () => clearInterval(revealInterval);
+                    // Trigger the caption generation API
+                    const result = await generateCaption(formData).unwrap();
+                    const caption = result?.caption || '';
+
+                    setFullCaption(caption);
+                    setDisplayedCaption(caption);
+                    setIsGeneratingCaption(false);
+                    setIsTyping(true);
+
+                    // Word-by-word revealing animation
+                    const words = caption.split(' ');
+                    let wordIndex = 0;
+
+                    const revealInterval = setInterval(() => {
+                        if (wordIndex < words.length) {
+                            setVisibleWords(wordIndex + 1);
+                            wordIndex++;
+                        } else {
+                            clearInterval(revealInterval);
+                            setTimeout(() => {
+                                setIsTyping(false);
+                            }, 5000);
+                        }
+                    }, 80); // 80ms per word for smooth reveal
+
+                    // ensure interval cleared if component unmounts
+                    return () => clearInterval(revealInterval);
+                } catch (err) {
+                    console.error('Caption generation failed', err);
+                    setIsGeneratingCaption(false);
+                    setIsTyping(false);
+                }
             }
         };
 

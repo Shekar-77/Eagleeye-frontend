@@ -9,47 +9,7 @@ import MessageBubble from './MessageBubble';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
-// Predefined Q&A pairs - Add your custom responses here
-const PREDEFINED_RESPONSES: Record<string, { content: string; intent?: number; coordinates?: number[][][]; boxes?: number[][] }> = {
-    "what is remote sensing": {
-        content: "Remote sensing is the science of obtaining information about objects or areas from a distance, typically from aircraft or satellites. It allows us to observe and analyze Earth's surface without physical contact, using sensors that detect electromagnetic radiation.",
-    },
-    "hi": {
-        content: "Hi there! Ready to analyze some satellite imagery or answer your questions about remote sensing. What would you like to explore?",
-    },
-    "generate detailed caption": {
-        content: "An aerial view captures two airplanes on a desert tarmac near storage tanks, with intersecting roadways cutting through the arid landscape",
-    },
-    "how many storage tanks are there in this image": {
-        content: "2"
-    },
-    "locate where the aeroplanes are there in this image": {
-        content: "I've detected 2 aeroplanes in the satellite image. Here are their locations marked with bounding boxes.",
-        intent: 2,
-        boxes: [
-            [
-                0.4638266861438751,
-                0.20995227992534637,
-                0.5356172919273376,
-                0.20881982147693634,
-                0.5344765186309814,
-                0.13650314509868622,
-                0.4626859128475189,
-                0.13763560354709625
-            ],
-            [
-                0.35729047656059265,
-                0.1458788812160492,
-                0.4399357736110687,
-                0.1456286609172821,
-                0.439667671918869,
-                0.05707962065935135,
-                0.35702237486839294,
-                0.05732983350753784
-            ]
-        ]
-    }
-};
+// NOTE: Removed PREDEFINED_RESPONSES — all queries are now sent to the backend API.
 
 const ChatWindow: React.FC = () => {
     const dispatch = useAppDispatch();
@@ -172,38 +132,7 @@ const ChatWindow: React.FC = () => {
         };
         dispatch(addMessage({ sessionId: currentSessionId, message: aiLoadingMsg }));
 
-        const normalizedInput = currentInput.toLowerCase().trim();
-        const predefinedResponse = PREDEFINED_RESPONSES[normalizedInput];
-
-        if (predefinedResponse) {
-            setShowLoadingVideo(true);
-            setVideoCompleted(false);
-
-            // simulate thinking
-            await new Promise(resolve => setTimeout(resolve, 5000));
-
-            setShowLoadingVideo(false);
-            setVideoCompleted(false);
-
-            const responseId = uuidv4();
-            const aiResponse: Message = {
-                id: responseId,
-                role: 'ai',
-                content: '', // will be filled by animateResponse
-                timestamp: Date.now(),
-                intent: predefinedResponse.intent,
-                coordinates: predefinedResponse.coordinates,
-                boxes: predefinedResponse.boxes,
-                imageUrl: uploadedImage || undefined,
-                isAnimating: true
-            };
-
-            dispatch(addMessage({ sessionId: currentSessionId, message: aiResponse }));
-
-            // Centralized animation — ChatWindow updates message.content
-            animateResponse(responseId, predefinedResponse.content, currentSessionId);
-            return;
-        }
+        // Always call backend for queries (no local predefined responses)
 
         // No predefined response — call API
         try {
