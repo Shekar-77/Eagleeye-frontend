@@ -12,6 +12,7 @@ const ImageViewer: React.FC = () => {
     const [isTyping, setIsTyping] = useState(false);
     const [fullCaption, setFullCaption] = useState('');
     const [isGeneratingCaption, setIsGeneratingCaption] = useState(false);
+    const [visibleWords, setVisibleWords] = useState<number>(0);
     const [generateCaption] = useGenerateCaptionMutation();
 
     const imageData = currentSessionId ? sessionImages[currentSessionId] : null;
@@ -25,6 +26,7 @@ const ImageViewer: React.FC = () => {
                 setIsGeneratingCaption(true);
                 setDisplayedCaption('');
                 setFullCaption('');
+                setVisibleWords(0);
 
                 // Simulate API delay
                 await new Promise(resolve => setTimeout(resolve, 1000));
@@ -33,16 +35,27 @@ const ImageViewer: React.FC = () => {
                 const caption = "An aerial view captures two airplanes on a desert tarmac near storage tanks, with intersecting roadways cutting through the arid landscape";
 
                 setFullCaption(caption);
+                setDisplayedCaption(caption);
                 setIsGeneratingCaption(false);
                 setIsTyping(true);
 
-                // Revealing effect - show full text immediately with animation
-                setTimeout(() => {
-                    setDisplayedCaption(caption);
-                    setTimeout(() => {
-                        setIsTyping(false);
-                    }, 800); // Duration of reveal animation
-                }, 100);
+                // Word-by-word revealing animation
+                const words = caption.split(' ');
+                let wordIndex = 0;
+
+                const revealInterval = setInterval(() => {
+                    if (wordIndex < words.length) {
+                        setVisibleWords(wordIndex + 1);
+                        wordIndex++;
+                    } else {
+                        clearInterval(revealInterval);
+                        setTimeout(() => {
+                            setIsTyping(false);
+                        }, 300);
+                    }
+                }, 80); // 80ms per word for smooth reveal
+
+                return () => clearInterval(revealInterval);
             }
         };
 
@@ -139,7 +152,7 @@ const ImageViewer: React.FC = () => {
                             {/* Header with icon */}
                             <div className="flex items-center gap-2 mb-3 pb-2 border-b border-vibrant-teal/20">
                                 <Sparkles className="w-4 h-4 text-vibrant-teal animate-pulse" />
-                                <h4 className="text-sm font-semibold text-vibrant-teal">AI-Generated Caption</h4>
+                                <h4 className="text-sm font-semibold text-vibrant-teal">Caption</h4>
                                 {(isGeneratingCaption || isTyping) && (
                                     <div className="ml-auto flex gap-1">
                                         <div className="w-1.5 h-1.5 bg-vibrant-teal rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
@@ -156,33 +169,59 @@ const ImageViewer: React.FC = () => {
                                 </p>
                             )}
 
-                            {/* Caption text with revealing animation */}
+                            {/* Caption text with word-by-word revealing animation */}
                             {displayedCaption && (
-                                <div className="relative overflow-hidden">
-                                    <p className="text-xs md:text-sm text-text-primary leading-relaxed animate-in fade-in slide-in-from-bottom-2 duration-700 fill-mode-both">
-                                        {displayedCaption}
+                                <div className="relative">
+                                    <p className="text-xs md:text-sm text-text-primary leading-relaxed">
+                                        {(() => {
+                                            const words = displayedCaption.split(' ');
+                                            return words.map((word, index) => {
+                                                const isVisible = index < visibleWords || !isTyping;
+                                                return (
+                                                    <span
+                                                        key={index}
+                                                        className={`inline transition-all duration-300 ${isVisible
+                                                            ? 'opacity-100 translate-y-0 blur-0'
+                                                            : 'opacity-0 translate-y-2 blur-sm'
+                                                            }`}
+                                                        style={{
+                                                            transitionDelay: isTyping ? `${index * 30}ms` : '0ms'
+                                                        }}
+                                                    >
+                                                        {word}{' '}
+                                                    </span>
+                                                );
+                                            });
+                                        })()}
                                     </p>
-                                    {/* Revealing overlay effect */}
+                                    {/* Gradient overlay effect during reveal */}
                                     {isTyping && (
-                                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-vibrant-teal/20 to-transparent"
+                                        <div
+                                            className="absolute inset-0 pointer-events-none"
                                             style={{
+                                                background: 'linear-gradient(90deg, transparent 0%, rgba(0,255,136,0.1) 50%, transparent 100%)',
                                                 backgroundSize: '200% 100%',
-                                                animation: 'shimmer 0.8s ease-out forwards'
+                                                animation: 'shimmer 1.5s ease-in-out infinite'
                                             }}
                                         />
                                     )}
                                 </div>
                             )}
 
-                            {/* Revealing progress bar */}
-                            {isTyping && (
+                            {/* Animated progress bar */}
+                            {isTyping && displayedCaption && (
                                 <div className="mt-3 h-1 bg-bg-tertiary rounded-full overflow-hidden">
                                     <div
-                                        className="h-full bg-gradient-to-r from-vibrant-teal to-electric-blue rounded-full"
-                                        style={{ animation: 'expandWidth 0.8s ease-out forwards' }}
+                                        className="h-full bg-gradient-to-r from-vibrant-teal via-electric-blue to-vibrant-teal rounded-full transition-all duration-100"
+                                        style={{
+                                            width: `${(visibleWords / displayedCaption.split(' ').length) * 100}%`,
+                                            backgroundSize: '200% 100%',
+                                            animation: 'shimmer 1s linear infinite'
+                                        }}
                                     />
                                 </div>
-                            )}                            {/* Completion badge */}
+                            )}
+                            {/* Completion badge */}
                             {!isTyping && !isGeneratingCaption && displayedCaption.length > 0 && (
                                 <div className="mt-3 flex items-center gap-1.5 text-[10px] text-vibrant-teal/70">
                                     <div className="w-1.5 h-1.5 bg-vibrant-teal rounded-full animate-pulse" />
