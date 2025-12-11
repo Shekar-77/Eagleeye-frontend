@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Message } from '@/types';
 import { cn } from '@/lib/utils';
 import { User, Volume2, Square } from 'lucide-react';
@@ -14,6 +14,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
     const isAi = message.role === 'ai';
     const [isSpeaking, setIsSpeaking] = useState(false);
 
+    // Cleanup speech synthesis on unmount
     useEffect(() => {
         return () => {
             if (isSpeaking) {
@@ -26,32 +27,37 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
         if (isSpeaking) {
             window.speechSynthesis.cancel();
             setIsSpeaking(false);
-        } else {
-            window.speechSynthesis.cancel(); // Stop any other speech
-            const utterance = new SpeechSynthesisUtterance(message.content);
-
-            // Attempt to set a "childish male" voice configuration
-            const voices = window.speechSynthesis.getVoices();
-            // Try to find a male voice
-            const preferredVoice = voices.find(v =>
-                v.name.includes('Male') ||
-                v.name.includes('David') ||
-                v.name.includes('Google US English')
-            );
-
-            if (preferredVoice) {
-                utterance.voice = preferredVoice;
-            }
-
-            utterance.pitch = 1.9; // Very high pitch for "childish" effect
-            utterance.rate = 1.1; // Slightly faster
-
-            utterance.onend = () => setIsSpeaking(false);
-            utterance.onerror = () => setIsSpeaking(false);
-            window.speechSynthesis.speak(utterance);
-            setIsSpeaking(true);
+            return;
         }
+
+        window.speechSynthesis.cancel(); // stop any other speech
+        const speakText = (message.content || '').replace(/\s*\|+$/g, '');
+        if (!speakText) return;
+
+        const utterance = new SpeechSynthesisUtterance(speakText);
+
+        const voices = window.speechSynthesis.getVoices();
+        const preferredVoice = voices.find(v =>
+            v.name.includes('Male') ||
+            v.name.includes('David') ||
+            v.name.includes('Google US English')
+        );
+        if (preferredVoice) utterance.voice = preferredVoice;
+
+        utterance.pitch = 1.9;
+        utterance.rate = 1.1;
+
+        utterance.onend = () => setIsSpeaking(false);
+        utterance.onerror = () => setIsSpeaking(false);
+
+        window.speechSynthesis.speak(utterance);
+        setIsSpeaking(true);
     };
+
+    // Use the content from Redux (or parent) directly.
+    // MessageBubble no longer runs its own animation — ChatWindow controls `message.content`
+    const rawContent = message.content || '';
+    const contentToShow = rawContent.replace(/\s*\|+$/g, '');
 
     if (message.isLoading) {
         return (
@@ -71,9 +77,9 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
                     </div>
                 ) : (
                     <div className="space-y-2 w-full py-2">
-                        <div className="h-4 bg-gradient-to-r from-vibrant-teal/10 via-vibrant-teal/20 to-vibrant-teal/10 rounded-full animate-pulse shadow-[0_0_5px_rgba(0,229,255,0.1)]" style={{ backgroundSize: '200% 100%', animation: 'pulse 2s ease-in-out infinite, shimmer 2s linear infinite' }}></div>
-                        <div className="h-4 bg-gradient-to-r from-vibrant-teal/10 via-vibrant-teal/20 to-vibrant-teal/10 rounded-full animate-pulse shadow-[0_0_5px_rgba(0,229,255,0.1)] w-3/4" style={{ animationDelay: '0.3s', backgroundSize: '200% 100%', animation: 'pulse 2s ease-in-out 0.3s infinite, shimmer 2s linear 0.3s infinite' }}></div>
-                        <div className="h-4 bg-gradient-to-r from-vibrant-teal/10 via-vibrant-teal/20 to-vibrant-teal/10 rounded-full animate-pulse shadow-[0_0_5px_rgba(0,229,255,0.1)] w-1/2" style={{ animationDelay: '0.6s', backgroundSize: '200% 100%', animation: 'pulse 2s ease-in-out 0.6s infinite, shimmer 2s linear 0.6s infinite' }}></div>
+                        <div className="h-4 bg-gradient-to-r from-vibrant-teal/10 via-vibrant-teal/20 to-vibrant-teal/10 rounded-full animate-pulse shadow-[0_0_5px_rgba(0,229,255,0.1)]" style={{ backgroundSize: '200% 100%', animation: 'pulse 2s ease-in-out infinite, shimmer 2s linear infinite' }} />
+                        <div className="h-4 bg-gradient-to-r from-vibrant-teal/10 via-vibrant-teal/20 to-vibrant-teal/10 rounded-full animate-pulse shadow-[0_0_5px_rgba(0,229,255,0.1)] w-3/4" style={{ animationDelay: '0.3s', backgroundSize: '200% 100%', animation: 'pulse 2s ease-in-out 0.3s infinite, shimmer 2s linear 0.3s infinite' }} />
+                        <div className="h-4 bg-gradient-to-r from-vibrant-teal/10 via-vibrant-teal/20 to-vibrant-teal/10 rounded-full animate-pulse shadow-[0_0_5px_rgba(0,229,255,0.1)] w-1/2" style={{ animationDelay: '0.6s', backgroundSize: '200% 100%', animation: 'pulse 2s ease-in-out 0.6s infinite, shimmer 2s linear 0.6s infinite' }} />
                     </div>
                 )}
             </div>
@@ -111,12 +117,18 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
                     ? "rounded-2xl rounded-tl-none bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-vibrant-teal/30 text-text-primary shadow-[0_0_20px_rgba(0,229,255,0.1)] hover:shadow-[0_0_30px_rgba(0,229,255,0.2)] hover:border-vibrant-teal/50"
                     : "rounded-2xl rounded-tr-none bg-gradient-to-br from-electric-blue via-blue-500 to-blue-600 text-white border border-white/20 hover:border-white/40 shadow-[0_0_15px_rgba(41,121,255,0.3)] hover:shadow-[0_0_25px_rgba(41,121,255,0.5)]"
             )}>
-                {message.content || <span className="italic opacity-50">Empty message</span>}
+                <div className="whitespace-pre-wrap">
+                    {contentToShow || <span className="italic opacity-50">Empty message</span>}
+
+                    {/* Caret: show only while the centralized animation flag is true */}
+                    {message.isAnimating && (
+                        <span className="inline-block w-0.5 h-4 ml-1 bg-vibrant-teal animate-pulse align-middle" aria-hidden="true" />
+                    )}
+                </div>
 
                 {/* Render image visualization when intent is 2 */}
                 {isAi && message.intent === 2 && message.imageUrl && (
                     <div className="mt-4 w-full max-w-2xl h-96 border-2 border-vibrant-teal/30 rounded-lg overflow-hidden">
-                        {/* Render QuadBoxPlotter if boxes are present */}
                         {message.boxes && message.boxes.length > 0 ? (
                             <QuadBoxPlotter
                                 imageUrl={message.imageUrl}
@@ -125,7 +137,6 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
                                 lineWidth={3}
                             />
                         ) : message.coordinates && message.coordinates.length > 0 ? (
-                            /* Render ImagePointPlotter if coordinates are present */
                             <ImagePointPlotter
                                 imageUrl={message.imageUrl}
                                 data={message.coordinates}

@@ -1,47 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Mic, StopCircle, Sparkles } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
-import { addMessage } from '@/lib/features/chat/chatSlice';
+import { addMessage, updateMessage } from '@/lib/features/chat/chatSlice';
 import { useSendMessageMutation } from '@/lib/features/api/apiSlice';
 import { Message } from '@/types';
 import { v4 as uuidv4 } from 'uuid';
 import MessageBubble from './MessageBubble';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { current } from '@reduxjs/toolkit';
 
 // Predefined Q&A pairs - Add your custom responses here
 const PREDEFINED_RESPONSES: Record<string, { content: string; intent?: number; coordinates?: number[][][]; boxes?: number[][] }> = {
-    // Remote Sensing Questions
     "what is remote sensing": {
         content: "Remote sensing is the science of obtaining information about objects or areas from a distance, typically from aircraft or satellites. It allows us to observe and analyze Earth's surface without physical contact, using sensors that detect electromagnetic radiation.",
-    },
-    "what is ndvi": {
-        content: "NDVI (Normalized Difference Vegetation Index) is a measure of vegetation health calculated from satellite imagery. It ranges from -1 to +1, where higher values indicate healthier, denser vegetation. It's computed using the difference between near-infrared and red light reflectance.",
-    },
-    "how does satellite imaging work": {
-        content: "Satellite imaging works by capturing electromagnetic radiation reflected or emitted from Earth's surface. Satellites carry sensors that detect specific wavelengths of light, which are then processed into images. Different wavelengths reveal different surface features - visible light shows what we'd see with our eyes, while infrared can show vegetation health and thermal patterns.",
-    },
-
-    // Application-specific Questions
-    "what can you do": {
-        content: "I'm EAGLEYE, your remote sensing assistant! I can help you:\n• Analyze satellite and aerial imagery\n• Detect objects and features in images\n• Identify land use patterns\n• Calculate vegetation indices\n• Perform change detection\n• Extract geospatial information\n• Answer questions about remote sensing concepts",
-    },
-    "how to upload image": {
-        content: "To upload an image, click the image upload button in the chat interface. You can upload satellite imagery, aerial photos, or any geospatial image. Once uploaded, I can analyze it and answer questions about what's in the image.",
-    },
-
-    // Technical Questions
-    "what are spectral bands": {
-        content: "Spectral bands are specific ranges of wavelengths in the electromagnetic spectrum that sensors capture. Common bands include:\n• Blue (450-520 nm) - Water penetration\n• Green (520-600 nm) - Vegetation discrimination\n• Red (630-690 nm) - Chlorophyll absorption\n• Near-Infrared (760-900 nm) - Vegetation health\n• Shortwave Infrared (1550-1750 nm) - Moisture content",
-    },
-    "what is gis": {
-        content: "GIS (Geographic Information System) is a framework for gathering, managing, and analyzing spatial and geographic data. It combines layers of information about places to give insights for better decision-making. GIS is used in mapping, urban planning, environmental monitoring, and many other fields.",
-    },
-
-    // Sample Greeting
-    "hello": {
-        content: "Hello! I'm EAGLEYE, your intelligent assistant for remote sensing and geospatial analysis. How can I help you today?",
     },
     "hi": {
         content: "Hi there! Ready to analyze some satellite imagery or answer your questions about remote sensing. What would you like to explore?",
@@ -95,6 +66,10 @@ const ChatWindow: React.FC = () => {
     const [awaitingSpatialResolution, setAwaitingSpatialResolution] = useState(false);
     const [pendingQuery, setPendingQuery] = useState<string>('');
 
+    // Animation state
+    const [animatingMessageId, setAnimatingMessageId] = useState<string | null>(null);
+    const animationIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
     const [sendMessage, { isLoading: isApiLoading }] = useSendMessageMutation();
 
     const currentMessages = currentSessionId ? messages[currentSessionId] || [] : [];
@@ -108,17 +83,70 @@ const ChatWindow: React.FC = () => {
         scrollToBottom();
     }, [currentMessages]);
 
-    // Show the loading video overlay when the API call starts.
     useEffect(() => {
         if (isApiLoading) {
             setShowLoadingVideo(true);
             setVideoCompleted(false);
         } else {
-            // If the API finished, hide the video (if still showing)
             setShowLoadingVideo(false);
             setVideoCompleted(false);
         }
     }, [isApiLoading]);
+
+    // Word-by-word revealing animation function (centralized)
+    const animateResponse = (messageId: string, fullContent: string, sessionId: string) => {
+        const words = fullContent.split(' ');
+        let wordIndex = 0;
+
+        setAnimatingMessageId(messageId);
+
+        // ensure the message content starts empty and isAnimating true
+        dispatch(updateMessage({
+            sessionId,
+            messageId,
+            updates: {
+                content: '',
+                isAnimating: true
+            }
+        }));
+
+        // Clear any existing animation
+        if (animationIntervalRef.current) {
+            clearInterval(animationIntervalRef.current);
+        }
+
+        animationIntervalRef.current = setInterval(() => {
+            if (wordIndex < words.length) {
+                const partialContent = words.slice(0, wordIndex + 1).join(' ');
+
+                dispatch(updateMessage({
+                    sessionId,
+                    messageId,
+                    updates: {
+                        content: partialContent,
+                        isAnimating: true
+                    }
+                }));
+
+                wordIndex++;
+            } else {
+                // Animation complete
+                clearInterval(animationIntervalRef.current!);
+                animationIntervalRef.current = null;
+                setAnimatingMessageId(null);
+
+                // Mark animation as complete and ensure final content is set
+                dispatch(updateMessage({
+                    sessionId,
+                    messageId,
+                    updates: {
+                        content: fullContent,
+                        isAnimating: false
+                    }
+                }));
+            }
+        }, 120); // 80ms per word
+    };
 
     const handleSendMessage = async (e?: React.FormEvent, spatialResolution?: string) => {
         e?.preventDefault();
@@ -144,48 +172,46 @@ const ChatWindow: React.FC = () => {
         };
         dispatch(addMessage({ sessionId: currentSessionId, message: aiLoadingMsg }));
 
-        // Check for predefined responses
         const normalizedInput = currentInput.toLowerCase().trim();
         const predefinedResponse = PREDEFINED_RESPONSES[normalizedInput];
 
         if (predefinedResponse) {
-            // Show loading animation for predefined responses too
             setShowLoadingVideo(true);
             setVideoCompleted(false);
 
-            // Simulate thinking time (1-2 seconds)
+            // simulate thinking
             await new Promise(resolve => setTimeout(resolve, 5000));
 
-            // Hide loading animation
             setShowLoadingVideo(false);
             setVideoCompleted(false);
 
-            // Send the predefined response
+            const responseId = uuidv4();
             const aiResponse: Message = {
-                id: uuidv4(),
+                id: responseId,
                 role: 'ai',
-                content: predefinedResponse.content,
+                content: '', // will be filled by animateResponse
                 timestamp: Date.now(),
                 intent: predefinedResponse.intent,
                 coordinates: predefinedResponse.coordinates,
                 boxes: predefinedResponse.boxes,
                 imageUrl: uploadedImage || undefined,
+                isAnimating: true
             };
 
             dispatch(addMessage({ sessionId: currentSessionId, message: aiResponse }));
+
+            // Centralized animation — ChatWindow updates message.content
+            animateResponse(responseId, predefinedResponse.content, currentSessionId);
             return;
         }
 
-        // If no predefined response, proceed with API call
+        // No predefined response — call API
         try {
             const formData = new FormData();
-
-            // If we're awaiting spatial resolution, use the pending query
             const questionToSend = awaitingSpatialResolution && pendingQuery ? pendingQuery : currentInput;
             formData.append('question', questionToSend);
             formData.append('session_id', currentSessionId);
 
-            // Add spatial resolution if provided
             if (spatialResolution) {
                 formData.append('spatial_resolution', spatialResolution);
             }
@@ -195,7 +221,6 @@ const ChatWindow: React.FC = () => {
                 const blob = await response.blob();
                 formData.append('file', blob, 'image.jpg');
             }
-            // Image is now optional - API can work with or without it
 
             const response = await sendMessage(formData).unwrap();
             const aiContent = response.outputs?.answer || response.outputs?.result || "Analysis complete.";
@@ -203,13 +228,11 @@ const ChatWindow: React.FC = () => {
             const coordinates = response.outputs?.coordinates;
             const boxes = response.outputs?.boxes;
 
-            // Check if intent is 2 and response asks for spatial resolution
+            // Check if server asks for spatial resolution
             const needsSpatialResolution = intent === 2 &&
-                (aiContent.toLowerCase().includes('provide spatial resolution') ||
-                    aiContent.toLowerCase().includes('spatial resolution'));
+                (typeof aiContent === 'string' && (aiContent.toLowerCase().includes('provide spatial resolution') || aiContent.toLowerCase().includes('spatial resolution')));
 
             if (needsSpatialResolution && !spatialResolution) {
-                // Ask user for spatial resolution
                 const aiResponse: Message = {
                     id: uuidv4(),
                     role: 'ai',
@@ -222,38 +245,33 @@ const ChatWindow: React.FC = () => {
                 };
                 dispatch(addMessage({ sessionId: currentSessionId, message: aiResponse }));
 
-                // Set state to await spatial resolution
                 setAwaitingSpatialResolution(true);
                 setPendingQuery(questionToSend);
             } else {
-                // Normal response flow
+                const responseId = uuidv4();
+                const contentStr = typeof aiContent === 'string' ? aiContent : JSON.stringify(aiContent);
+
                 const aiResponse: Message = {
-                    id: uuidv4(),
+                    id: responseId,
                     role: 'ai',
-                    content: typeof aiContent === 'string' ? aiContent : JSON.stringify(aiContent),
+                    content: '', // filled by animateResponse
                     timestamp: Date.now(),
                     intent: intent,
                     coordinates: coordinates,
                     boxes: boxes,
                     imageUrl: uploadedImage || undefined,
+                    isAnimating: true,
                 };
 
                 dispatch(addMessage({ sessionId: currentSessionId, message: aiResponse }));
 
-                // Reset spatial resolution state
+                animateResponse(responseId, contentStr, currentSessionId);
+
                 setAwaitingSpatialResolution(false);
                 setPendingQuery('');
             }
         } catch (error: any) {
             console.error("Failed to send message:", error);
-            console.error("Error details:", {
-                message: error?.message,
-                status: error?.status,
-                data: error?.data,
-                error: error?.error
-            });
-
-            // Always respond with a polite message instead of showing technical errors
             const errorMsg: Message = {
                 id: uuidv4(),
                 role: 'ai',
@@ -262,11 +280,19 @@ const ChatWindow: React.FC = () => {
             };
             dispatch(addMessage({ sessionId: currentSessionId, message: errorMsg }));
 
-            // Reset spatial resolution state on error
             setAwaitingSpatialResolution(false);
             setPendingQuery('');
         }
     };
+
+    // Cleanup animation on unmount
+    useEffect(() => {
+        return () => {
+            if (animationIntervalRef.current) {
+                clearInterval(animationIntervalRef.current);
+            }
+        };
+    }, []);
 
     const toggleSpeech = () => {
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -343,7 +369,6 @@ const ChatWindow: React.FC = () => {
 
     const displayMessages = currentMessages.filter((m, index) => {
         if (m.id === 'loading-skeleton') {
-            // Only show loading skeleton after video completes (or if video is not showing)
             return index === currentMessages.length - 1 && (!showLoadingVideo || videoCompleted);
         }
         return m.content && m.content.trim().length > 0;
@@ -355,7 +380,6 @@ const ChatWindow: React.FC = () => {
                 {displayMessages.length === 0 && (
                     <div className="h-full flex flex-col items-center justify-center text-center p-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
                         <div className="relative mb-8 mt-28 group">
-                            {/* Speech Bubble - Shows on hover only */}
                             <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-80 max-w-[90vw] opacity-0 group-hover:opacity-100 group-hover:-translate-y-4 transition-all duration-500 z-10">
                                 <div className="relative bg-gradient-to-br from-vibrant-teal/25 to-electric-blue/25 backdrop-blur-xl border-2 border-vibrant-teal/60 rounded-2xl p-4 shadow-[0_0_50px_rgba(0,229,255,0.5)]">
                                     <p className="text-sm font-medium text-text-primary leading-relaxed text-center">
@@ -363,13 +387,11 @@ const ChatWindow: React.FC = () => {
                                         <span className="block mt-1">your personal assistant for remote sensing.</span>
                                         <span className="block mt-2 text-electric-blue font-semibold">Want me to answer any query?</span>
                                     </p>
-                                    {/* Speech bubble pointer */}
-                                    <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[16px] border-r-[16px] border-t-[16px] border-l-transparent border-r-transparent border-t-vibrant-teal/60"></div>
-                                    <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[14px] border-r-[14px] border-t-[14px] border-l-transparent border-r-transparent border-t-vibrant-teal/25 backdrop-blur-xl"></div>
+                                    <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[16px] border-r-[16px] border-t-[16px] border-l-transparent border-r-transparent border-t-vibrant-teal/60" />
+                                    <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[14px] border-r-[14px] border-t-[14px] border-l-transparent border-r-transparent border-t-vibrant-teal/25 backdrop-blur-xl" />
                                 </div>
                             </div>
 
-                            {/* EagleYe Mascot */}
                             <div className="relative w-40 h-40">
                                 <div className="absolute inset-0 bg-gradient-to-br from-vibrant-teal/30 to-vibrant-teal/10 rounded-full animate-pulse" />
                                 <div className="absolute inset-3 bg-gradient-to-br from-vibrant-teal/20 to-transparent rounded-full animate-ping" style={{ animationDuration: '2s' }} />
@@ -396,22 +418,6 @@ const ChatWindow: React.FC = () => {
                                 ? "Ask me anything about the satellite image you just uploaded. I'm ready to help! 🚀"
                                 : "Upload a satellite image to start analyzing geospatial data with AI. Let's explore together! 🌍"}
                         </p>
-                        {!uploadedImage && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-lg w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
-                                <div
-                                    onClick={() => setInputValue("Identify water bodies in this image")}
-                                    className="p-3 bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left hover:border-vibrant-teal/50 hover:scale-105 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all duration-300 cursor-pointer group"
-                                >
-                                    <span className="group-hover:text-vibrant-teal transition-colors">💧 "Identify water bodies in this image"</span>
-                                </div>
-                                <div
-                                    onClick={() => setInputValue("Calculate the green cover percentage")}
-                                    className="p-3 bg-gradient-to-br from-bg-secondary to-bg-tertiary border-2 border-border-base rounded-xl text-xs md:text-sm text-text-muted text-left hover:border-vibrant-teal/50 hover:scale-105 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all duration-300 cursor-pointer group"
-                                >
-                                    <span className="group-hover:text-vibrant-teal transition-colors">🌳 "Calculate the green cover percentage"</span>
-                                </div>
-                            </div>
-                        )}
                     </div>
                 )}
 
@@ -421,7 +427,6 @@ const ChatWindow: React.FC = () => {
                 <div ref={messagesEndRef} />
             </div>
 
-            {/* Loading GIF overlay (shows while waiting for API) */}
             {showLoadingVideo && !videoCompleted && (
                 <div className="absolute inset-0 z-40 flex items-center justify-center bg-bg-primary/80 backdrop-blur-sm">
                     <img
@@ -439,11 +444,11 @@ const ChatWindow: React.FC = () => {
                             <div className={cn(
                                 "absolute inset-0 bg-vibrant-teal/30 rounded-full blur-xl transition-all duration-300",
                                 isSpeaking ? "animate-ping scale-150" : "animate-pulse scale-110"
-                            )}></div>
+                            )} />
                             <div className={cn(
                                 "absolute inset-0 bg-vibrant-teal/20 rounded-full blur-lg transition-all duration-300",
                                 isSpeaking ? "animate-pulse scale-125" : "scale-100"
-                            )}></div>
+                            )} />
                         </div>
                     </div>
                 )}
@@ -452,7 +457,7 @@ const ChatWindow: React.FC = () => {
                     <div className="absolute bottom-full left-4 right-4 mb-4 p-4 bg-bg-secondary/90 backdrop-blur-md border border-vibrant-teal/30 rounded-xl shadow-lg animate-in fade-in slide-in-from-bottom-2 z-30 max-h-40 overflow-y-auto">
                         <p className="text-sm md:text-base text-text-primary font-medium leading-relaxed">
                             {inputValue}
-                            <span className="inline-block w-2 h-4 ml-1 bg-vibrant-teal animate-pulse align-middle"></span>
+                            <span className="inline-block w-2 h-4 ml-1 bg-vibrant-teal animate-pulse align-middle" />
                         </p>
                     </div>
                 )}
@@ -484,7 +489,7 @@ const ChatWindow: React.FC = () => {
                     >
                         {isListening ? (
                             <div className="relative z-10 flex items-center justify-center">
-                                <div className="absolute inset-0 bg-white/20 animate-pulse rounded-full"></div>
+                                <div className="absolute inset-0 bg-white/20 animate-pulse rounded-full" />
                                 <StopCircle className="w-5 h-5" />
                             </div>
                         ) : (
@@ -508,7 +513,6 @@ const ChatWindow: React.FC = () => {
                                 "w-full bg-transparent border-none outline-none text-xs md:text-sm text-text-primary placeholder-text-muted px-2",
                                 isListening ? "pr-24" : "pr-2"
                             )}
-                            disabled={false}
                         />
 
                         {isListening && (

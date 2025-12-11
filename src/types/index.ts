@@ -8,6 +8,7 @@ export interface Message {
     coordinates?: number[][][];
     boxes?: number[][];
     imageUrl?: string;
+    isAnimating?: boolean;
 }
 
 export interface Session {
