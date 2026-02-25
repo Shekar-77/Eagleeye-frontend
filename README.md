@@ -246,3 +246,4 @@ This project uses the following open-source libraries and frameworks:
 
 All copyrights and licenses of these dependencies are retained by their respective owners.
 
+# Eagleeye-frontend
